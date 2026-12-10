@@ -1,0 +1,1414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LEVEL 03 — SYNC // 02 CALDER MOBILE</title>
+  <meta name="description" content="Night of the Nerds Level 03 — SYNC Prototype 02: The Calder Mobile. Digital kinetic sculpture and spatial equilibrium with 128 BPM hypnotic deep techno and 43.65 Hz harmonic resonance.">
+  <link rel="canonical" href="https://notn.fontys.nl/level-03/sync/calder-mobile">
+  <meta property="og:title" content="LEVEL 03 — SYNC // 02 CALDER MOBILE">
+  <meta property="og:description" content="Cooperative kinetic mobile physics sculpture inspired by Alexander Calder and Dieter Rams, driven by W3C Gamepad API and 128 BPM Deep Techno.">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="nl_NL">
+  <meta property="og:image" content="https://notn.fontys.nl/assets/sync-calder-mobile-preview.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="LEVEL 03 — SYNC // 02 CALDER MOBILE">
+  <meta name="twitter:description" content="Cooperative spatial equilibrium and 43.65 Hz harmonic lock for Night of the Nerds 2027.">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Level 03 — SYNC: The Calder Mobile",
+    "applicationCategory": "MultimediaApplication",
+    "operatingSystem": "Google Chrome (Web-Native)",
+    "author": {
+      "@type": "Person",
+      "name": "Max Doesborgh",
+      "affiliation": "Fontys HBO-ICT S4"
+    },
+    "description": "Zero-install browser audiovisual co-op system modeling Alexander Calder kinetic counterweights with 128 BPM deep techno and deterministic physics."
+  }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.min.js"></script>
+  <style>
+    :root {
+      --bg: #08090A;
+      --border: #1E222B;
+      --text: #F4F4F5;
+      --muted: #71717A;
+      --cyan: #00F0FF;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    body {
+      display: grid;
+      grid-template-rows: auto auto 1fr auto;
+      min-height: 100dvh;
+    }
+
+    :focus-visible {
+      outline: 1px solid var(--text);
+      outline-offset: 2px;
+    }
+
+    .sys-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+    }
+
+    .brand-block {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+    }
+
+    .brand-title {
+      font-size: clamp(0.85rem, 1.2vw, 1rem);
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .brand-sub {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.06em;
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-tech {
+      appearance: none;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .btn-tech:hover {
+      border-color: var(--text);
+    }
+
+    .btn-tech.is-active {
+      background: var(--text);
+      color: var(--bg);
+      border-color: var(--text);
+    }
+
+    .btn-tech.is-locked {
+      border-color: var(--cyan);
+      color: var(--cyan);
+      background: var(--bg);
+    }
+
+    .sys-nav {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      border-bottom: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+      background: var(--bg);
+    }
+
+    .nav-cell {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 16px;
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      margin-bottom: -1px;
+    }
+
+    .nav-cell:last-child {
+      border-right: none;
+    }
+
+    .nav-label {
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .nav-val {
+      font-weight: 600;
+    }
+
+    .nav-val.is-locked {
+      color: var(--cyan);
+    }
+
+    .mobile-main {
+      display: grid;
+      grid-template-columns: 248px 1fr 248px;
+      min-height: 460px;
+      overflow: hidden;
+    }
+
+    @media (max-width: 980px) {
+      .mobile-main {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto minmax(360px, 1fr) auto;
+      }
+    }
+
+    .side-panel {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 16px;
+      border-right: 1px solid var(--border);
+      background: var(--bg);
+    }
+
+    .side-panel.right {
+      border-right: none;
+      border-left: 1px solid var(--border);
+    }
+
+    @media (max-width: 980px) {
+      .side-panel {
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+      .side-panel.right {
+        border-left: none;
+        border-top: 1px solid var(--border);
+        border-bottom: none;
+      }
+    }
+
+    .panel-kicker {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--muted);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .panel-title {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .control-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+
+    .ctrl-item {
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: background-color 60ms linear, color 60ms linear, border-color 60ms linear;
+    }
+
+    .ctrl-item.active {
+      background: var(--text);
+      color: var(--bg);
+      border-color: var(--text);
+    }
+
+    .ctrl-item.locked-active {
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+
+    .ctrl-key {
+      font-weight: 600;
+    }
+
+    .ctrl-fn {
+      font-size: 10px;
+      opacity: 0.72;
+      text-transform: uppercase;
+    }
+
+    .metric-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .metric-row {
+      display: flex;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 6px;
+    }
+
+    .metric-row span:first-child {
+      color: var(--muted);
+    }
+
+    .bar-track {
+      width: 100%;
+      height: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      margin-top: 4px;
+    }
+
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--text);
+    }
+
+    .bar-fill.is-locked {
+      background: var(--cyan);
+    }
+
+    /* Kinetic Stage */
+    .sculpture-stage {
+      position: relative;
+      overflow: hidden;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    #calderCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .stage-hud-top {
+      position: relative;
+      z-index: 4;
+      pointer-events: none;
+      display: flex;
+      justify-content: space-between;
+      padding: 12px 16px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stage-hud-bottom {
+      position: relative;
+      z-index: 4;
+      pointer-events: none;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .unlock-banner {
+      display: none;
+      padding: 10px 18px;
+      border: 1px solid var(--cyan);
+      color: var(--cyan);
+      background: var(--bg);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .unlock-banner.visible {
+      display: block;
+    }
+
+    .cadence-note {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      background: rgba(8, 9, 10, 0.85);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+    }
+
+    .cadence-note.is-locked {
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+
+    /* Audio Init Overlay */
+    .init-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(8, 9, 10, 0.94);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .init-overlay.hidden {
+      display: none;
+    }
+
+    .init-card {
+      width: min(100%, 520px);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      padding: 28px;
+    }
+
+    .init-card h1 {
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .init-card p {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.6;
+      color: var(--muted);
+      margin-bottom: 20px;
+    }
+
+    .init-specs {
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 0;
+      margin-bottom: 20px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      display: grid;
+      gap: 6px;
+    }
+
+    .init-btn {
+      width: 100%;
+      padding: 12px 16px;
+      background: var(--text);
+      color: var(--bg);
+      border: 1px solid var(--text);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .init-btn:hover {
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .sys-footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 16px;
+      border-top: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+      background: var(--bg);
+    }
+  </style>
+</head>
+<body>
+
+  <header class="sys-header">
+    <div class="brand-block">
+      <span class="brand-title">LEVEL 03 — SYNC // 02 CALDER MOBILE</span>
+      <span class="brand-sub">NIGHT OF THE NERDS 2027 // MAX DOESBORGH</span>
+    </div>
+    <div class="header-controls">
+      <button type="button" id="btnPadMode" class="btn-tech" aria-label="Toggle Gamepad Mode">MODE: AUTO (KBD + PAD)</button>
+      <button type="button" id="btnAudio" class="btn-tech" aria-label="Start Audio Engine">AUDIO: STANDBY</button>
+      <button type="button" id="btnReset" class="btn-tech" aria-label="Reset Sculpture Physics">RESET EQUILIBRIUM</button>
+    </div>
+  </header>
+
+  <nav class="sys-nav" aria-label="Kinetic Sculpture Hardware Telemetry">
+    <div class="nav-cell">
+      <span class="nav-label">PULSE // BPM</span>
+      <span class="nav-val" id="navClock">128.0 BPM // 43.65 HZ</span>
+    </div>
+    <div class="nav-cell">
+      <span class="nav-label">GAMEPAD BUS</span>
+      <span class="nav-val" id="navPads">0 PADS // KBD ACTIVE</span>
+    </div>
+    <div class="nav-cell">
+      <span class="nav-label">BEAM TILT</span>
+      <span class="nav-val" id="navTilt">0.00 DEG</span>
+    </div>
+    <div class="nav-cell">
+      <span class="nav-label">SYNC_FACTOR</span>
+      <span class="nav-val" id="navSync">0.00 / 1.00</span>
+    </div>
+  </nav>
+
+  <main class="mobile-main">
+    <!-- Player 1 Panel -->
+    <article class="side-panel" aria-label="Player 1 Kinetic Impulse Controls">
+      <div>
+        <div class="panel-kicker">
+          <span>VECTOR_L // IMPULSE</span>
+          <span id="p1Status">IDLE</span>
+        </div>
+        <h2 class="panel-title">PLAYER 1 — EXCITER</h2>
+        <div class="control-list">
+          <div class="ctrl-item" id="c-w">
+            <span class="ctrl-key">W / D-UP</span>
+            <span class="ctrl-fn">UPPER SPRING +</span>
+          </div>
+          <div class="ctrl-item" id="c-s">
+            <span class="ctrl-key">S / D-DOWN</span>
+            <span class="ctrl-fn">LOWER SPRING -</span>
+          </div>
+          <div class="ctrl-item" id="c-a">
+            <span class="ctrl-key">A / D-LEFT</span>
+            <span class="ctrl-fn">OUTER NODE TORQUE</span>
+          </div>
+          <div class="ctrl-item" id="c-d">
+            <span class="ctrl-key">D / D-RIGHT</span>
+            <span class="ctrl-fn">INNER NODE TORQUE</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="metric-list">
+        <div>
+          <div class="metric-row">
+            <span>KINETIC ENERGY</span>
+            <span id="mEnergy">0%</span>
+          </div>
+          <div class="bar-track"><div class="bar-fill" id="barEnergy"></div></div>
+        </div>
+        <div class="metric-row">
+          <span>P1 CADENCE</span>
+          <span id="mP1Cadence">DORMANT</span>
+        </div>
+        <div class="metric-row">
+          <span>WOODEN CLICK PAN</span>
+          <span id="mPan">0.00</span>
+        </div>
+        <div class="metric-row">
+          <span>TRIAD DETUNE</span>
+          <span id="mDetune">0 CENTS</span>
+        </div>
+      </div>
+    </article>
+
+    <!-- Central Calder Kinetic Canvas -->
+    <section class="sculpture-stage" aria-label="Kinetic Mobile Equilibrium Canvas">
+      <div class="stage-hud-top">
+        <span id="hudGravity">FULCRUM OFFSET: +0.00</span>
+        <span id="hudResonance">43.65 HZ TONE: -INF DB</span>
+      </div>
+
+      <canvas id="calderCanvas" aria-hidden="true"></canvas>
+
+      <div class="stage-hud-bottom">
+        <div class="unlock-banner" id="unlockBanner" role="status" aria-live="polite">
+          LEVEL 04 UNLOCKED // KEY: 8492
+        </div>
+        <div class="cadence-note" id="cadenceNote">
+          P1: KEEP STEADY HARMONIC CADENCE (25–85%) // P2: BALANCE FULCRUM &amp; DAMPEN TURBULENCE
+        </div>
+      </div>
+    </section>
+
+    <!-- Player 2 Panel -->
+    <article class="side-panel right" aria-label="Player 2 Equilibrium and Damping Controls">
+      <div>
+        <div class="panel-kicker">
+          <span>VECTOR_R // EQUILIBRIUM</span>
+          <span id="p2Status">IDLE</span>
+        </div>
+        <h2 class="panel-title">PLAYER 2 — STABILIZER</h2>
+        <div class="control-list">
+          <div class="ctrl-item" id="c-jl">
+            <span class="ctrl-key">J / L / ARROWS L-R</span>
+            <span class="ctrl-fn">SHIFT FULCRUM C.O.G.</span>
+          </div>
+          <div class="ctrl-item" id="c-ik">
+            <span class="ctrl-key">I / K / ARROWS U-D</span>
+            <span class="ctrl-fn">DAMPING &amp; FILTER</span>
+          </div>
+          <div class="ctrl-item" id="c-stick">
+            <span class="ctrl-key">ANALOG STICK X/Y</span>
+            <span class="ctrl-fn">PRECISION TRIM</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="metric-list">
+        <div>
+          <div class="metric-row">
+            <span>EDDY DAMPING</span>
+            <span id="mDamping">35%</span>
+          </div>
+          <div class="bar-track"><div class="bar-fill" id="barDamping"></div></div>
+        </div>
+        <div class="metric-row">
+          <span>STEREO FILTER</span>
+          <span id="mFilterWidth">920 HZ</span>
+        </div>
+        <div class="metric-row">
+          <span>TURBULENCE</span>
+          <span id="mTurb">0.00</span>
+        </div>
+        <div>
+          <div class="metric-row">
+            <span>EQUILIBRIUM LOCK (0.80)</span>
+            <span id="mSyncPct">0.00</span>
+          </div>
+          <div class="bar-track"><div class="bar-fill" id="barSync"></div></div>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <footer class="sys-footer">
+    <span>RULE: NIEMAND KAN ALLEEN VERDER // STEADY IMPULSE + COUNTERWEIGHT EQUILIBRIUM = 43.65 HZ LOCK</span>
+    <span>P1: WASD OR PAD 0 D-PAD | P2: IJKL / ARROWS OR PAD 1 / RIGHT STICK</span>
+  </footer>
+
+  <!-- Gesture Gate Overlay -->
+  <div class="init-overlay" id="initOverlay" role="dialog" aria-modal="true" aria-labelledby="initTitle">
+    <div class="init-card">
+      <h1 id="initTitle">02 // THE CALDER MOBILE</h1>
+      <p>
+        Digital Kinetic Sculpture at 128 BPM Hypnotic Deep Techno.
+        Player 1 supplies rhythmic spring impulses to keep the mobile alive in harmonic motion.
+        Player 2 shifts the counterweight fulcrum and modulates damping to tame turbulence.
+        Too much chaos detunes the minor triads; steady shared equilibrium unlocks the pure 43.65 Hz tone.
+      </p>
+      <div class="init-specs">
+        <div>AUDIO ENGINE: TONE.JS 14.8.49 // SUB PULSE + WOOD CLICKS + MINOR TRIADS + 43.65 HZ</div>
+        <div>HARDWARE BUS: W3C GAMEPAD API (DUAL PAD / SPLIT PAD) + KEYBOARD FALLBACK</div>
+        <div>THRESHOLD: STATE.SYNCFACTOR &gt;= 0.80 -&gt; LEVEL 04 UNLOCKED</div>
+      </div>
+      <button type="button" class="init-btn" id="btnStartOverlay">INITIALIZE AUDIO &amp; SCULPTURE [CLICK / ENTER / PAD]</button>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // =========================================================================
+      // 1. DETERMINISTIC SINGLE SOURCE OF TRUTH ("From Behaviour to Code")
+      // =========================================================================
+      const BPM = 128;
+      const LOCK_THRESHOLD = 0.80;
+      const INACTIVITY_TIMEOUT = 1.9;
+
+      const state = {
+        audioStarted: false,
+        bpm: BPM,
+        step: 0,
+        syncFactor: 0.0,
+        isLocked: false,
+
+        padMode: 'AUTO',
+        connectedPads: 0,
+        activeRouteLabel: '0 PADS // KBD ACTIVE',
+
+        // Player 1: Kinetic Impulse
+        p1LastActive: -99,
+        p1LastImpulseTime: -99,
+        p1Activity: 0.0,
+        kineticEnergy: 0.0, // ideal living cadence band: 0.22..0.84
+
+        // Player 2: Equilibrium & Damping
+        p2LastActive: -99,
+        p2Activity: 0.0,
+        fulcrumOffset: 0.14, // -1.0 .. +1.0 (starts slightly off-center)
+        damping: 0.35, // 0.05 .. 0.95
+        stereoFilterHz: 920,
+
+        // Coupled Multi-Tier Pendulum / Mobile Physics
+        theta1: 0.18,
+        omega1: 0.0,
+        theta2L: -0.14,
+        omega2L: 0.0,
+        theta2R: 0.10,
+        omega2R: 0.0,
+        turbulence: 0.15,
+        detuneCents: 0,
+        lastClickPan: 0,
+
+        flashTimers: { w: 0, a: 0, s: 0, d: 0, jl: 0, ik: 0, stick: 0 }
+      };
+
+      // =========================================================================
+      // 2. DOM REFERENCES
+      // =========================================================================
+      const canvas = document.getElementById('calderCanvas');
+      const ctx = canvas.getContext('2d');
+      const initOverlay = document.getElementById('initOverlay');
+      const btnStartOverlay = document.getElementById('btnStartOverlay');
+      const btnAudio = document.getElementById('btnAudio');
+      const btnPadMode = document.getElementById('btnPadMode');
+      const btnReset = document.getElementById('btnReset');
+
+      const navClock = document.getElementById('navClock');
+      const navPads = document.getElementById('navPads');
+      const navTilt = document.getElementById('navTilt');
+      const navSync = document.getElementById('navSync');
+
+      const p1Status = document.getElementById('p1Status');
+      const p2Status = document.getElementById('p2Status');
+      const mEnergy = document.getElementById('mEnergy');
+      const barEnergy = document.getElementById('barEnergy');
+      const mP1Cadence = document.getElementById('mP1Cadence');
+      const mPan = document.getElementById('mPan');
+      const mDetune = document.getElementById('mDetune');
+
+      const mDamping = document.getElementById('mDamping');
+      const barDamping = document.getElementById('barDamping');
+      const mFilterWidth = document.getElementById('mFilterWidth');
+      const mTurb = document.getElementById('mTurb');
+      const mSyncPct = document.getElementById('mSyncPct');
+      const barSync = document.getElementById('barSync');
+
+      const hudGravity = document.getElementById('hudGravity');
+      const hudResonance = document.getElementById('hudResonance');
+      const unlockBanner = document.getElementById('unlockBanner');
+      const cadenceNote = document.getElementById('cadenceNote');
+
+      // =========================================================================
+      // 3. WEB AUDIO SYNTHESIS ENGINE (TONE.JS 14.8.49 — 128 BPM DEEP TECHNO)
+      // =========================================================================
+      let audio = null;
+
+      function buildAudioGraph() {
+        const masterLimiter = new Tone.Limiter(-1.5).toDestination();
+        const masterComp = new Tone.Compressor({
+          threshold: -16,
+          ratio: 3.0,
+          attack: 0.01,
+          release: 0.22
+        }).connect(masterLimiter);
+
+        // Subtle Deep Techno Delay Space
+        const dubDelay = new Tone.FeedbackDelay({
+          delayTime: '8n.',
+          feedback: 0.34,
+          wet: 0.28
+        }).connect(masterComp);
+
+        // 1. Sub-harmonic Techno Pulse
+        const subPulse = new Tone.MembraneSynth({
+          pitchDecay: 0.06,
+          octaves: 3.2,
+          oscillator: { type: 'sine' },
+          envelope: { attack: 0.005, decay: 0.36, sustain: 0.02, release: 0.2 }
+        }).connect(masterComp);
+        subPulse.volume.value = -5;
+
+        // 2. Resonant Wooden Clicks (Stereo Panned)
+        const clickPanner = new Tone.Panner(0).connect(dubDelay);
+        clickPanner.connect(masterComp);
+        const woodFilter = new Tone.Filter({
+          type: 'bandpass',
+          frequency: 760,
+          Q: 5.5
+        }).connect(clickPanner);
+
+        const woodClick = new Tone.FMSynth({
+          harmonicity: 2.7,
+          modulationIndex: 4.5,
+          oscillator: { type: 'sine' },
+          envelope: { attack: 0.001, decay: 0.065, sustain: 0, release: 0.04 },
+          modulation: { type: 'triangle' },
+          modulationEnvelope: { attack: 0.001, decay: 0.03, sustain: 0, release: 0.02 }
+        }).connect(woodFilter);
+        woodClick.volume.value = -6;
+
+        // 3. Warm Cycling Minor Triads (F minor cycles)
+        const triadFilter = new Tone.Filter({
+          type: 'lowpass',
+          frequency: 920,
+          rolloff: -24,
+          Q: 2.2
+        }).connect(dubDelay);
+        triadFilter.connect(masterComp);
+
+        const widener = new Tone.StereoWidener(0.45).connect(triadFilter);
+        const triadSynth = new Tone.PolySynth(Tone.Synth, {
+          oscillator: { type: 'triangle' },
+          envelope: {
+            attack: 0.14,
+            decay: 0.45,
+            sustain: 0.38,
+            release: 0.9
+          }
+        }).connect(widener);
+        triadSynth.volume.value = -11;
+
+        // 4. Pure 43.65 Hz Resonant Tone (F1 pure sine harmonic equilibrium)
+        const resonantGain = new Tone.Gain(0.0).connect(masterComp);
+        const resonant43 = new Tone.Oscillator(43.65, 'sine').connect(resonantGain);
+        resonant43.start();
+
+        // 128 BPM Sequencer
+        const TRIAD_PROGRESSION = [
+          ['F3', 'Ab3', 'C4'],
+          ['Db3', 'F3', 'Ab3'],
+          ['C3', 'Eb3', 'G3'],
+          ['Bb2', 'Db3', 'F3']
+        ];
+
+        Tone.Transport.bpm.value = BPM;
+        const seq = new Tone.Sequence((time, stepIdx) => {
+          state.step = stepIdx;
+
+          // 4-on-the-floor deep techno sub pulse (with tilt pitch instability if unbalanced)
+          if (stepIdx % 4 === 0) {
+            const baseHz = 43.65 * (1 + state.theta1 * 0.18);
+            subPulse.triggerAttackRelease(Math.max(30, baseHz), '8n', time, 0.72);
+          }
+
+          // Cycling minor triads every 4 steps
+          if (stepIdx % 4 === 0) {
+            const chordIdx = Math.floor(stepIdx / 4) % TRIAD_PROGRESSION.length;
+            const decayMult = 0.35 + (1 - state.damping) * 0.9;
+            triadSynth.set({ detune: state.detuneCents });
+            triadSynth.triggerAttackRelease(
+              TRIAD_PROGRESSION[chordIdx],
+              decayMult > 0.7 ? '4n' : '8n',
+              time,
+              0.42
+            );
+          }
+
+          // Subtle wooden equilibrium tick when mobile moves calmly across center
+          if (stepIdx % 2 === 1 && state.kineticEnergy > 0.18) {
+            const pan = Math.max(-0.9, Math.min(0.9, state.theta2L * 1.4));
+            clickPanner.pan.setValueAtTime(pan, time);
+            state.lastClickPan = pan;
+            const freq = 580 + Math.abs(state.theta2R) * 420;
+            woodClick.triggerAttackRelease(freq, '32n', time, 0.25);
+          }
+        }, [...Array(16).keys()], '16n');
+
+        seq.start(0);
+
+        return {
+          subPulse, woodClick, clickPanner,
+          triadSynth, triadFilter, widener,
+          resonantGain
+        };
+      }
+
+      async function initAudio() {
+        if (state.audioStarted) return;
+        await Tone.start();
+        audio = buildAudioGraph();
+        Tone.Transport.start();
+        state.audioStarted = true;
+        initOverlay.classList.add('hidden');
+        btnAudio.textContent = 'AUDIO: 128 BPM LIVE';
+        btnAudio.classList.add('is-active');
+      }
+
+      // =========================================================================
+      // 4. PLAYER ACTIONS (P1 IMPULSE, P2 EQUILIBRIUM & DAMPING)
+      // =========================================================================
+      function triggerP1Impulse(dir) {
+        const now = performance.now() / 1000;
+        if (!state.audioStarted) initAudio();
+
+        const ioi = now - state.p1LastImpulseTime;
+        state.p1LastImpulseTime = now;
+        state.p1LastActive = now;
+        state.p1Activity = 1.0;
+
+        // Excite mobile left assembly & energy
+        const isSpam = ioi < 0.11;
+        const boost = isSpam ? 0.35 : 0.22;
+        state.kineticEnergy = Math.min(1.0, state.kineticEnergy + boost);
+
+        if (dir === 'w') {
+          state.flashTimers.w = 0.14;
+          state.omega2L += 1.45;
+          state.omega1 -= 0.42;
+        } else if (dir === 's') {
+          state.flashTimers.s = 0.14;
+          state.omega2L -= 1.45;
+          state.omega1 += 0.42;
+        } else if (dir === 'a') {
+          state.flashTimers.a = 0.14;
+          state.omega1 -= 0.68;
+          state.omega2L -= 0.85;
+        } else if (dir === 'd') {
+          state.flashTimers.d = 0.14;
+          state.omega1 += 0.68;
+          state.omega2L += 0.85;
+        }
+
+        if (isSpam) {
+          state.turbulence = Math.min(1.0, state.turbulence + 0.35);
+        }
+
+        if (audio) {
+          const pan = Math.max(-0.9, Math.min(0.9, state.theta2L));
+          audio.clickPanner.pan.rampTo(pan, 0.02);
+          state.lastClickPan = pan;
+          const pitchMap = { w: 880, s: 520, a: 660, d: 740 };
+          audio.woodClick.triggerAttackRelease(pitchMap[dir] || 660, '32n');
+        }
+      }
+
+      function adjustP2Equilibrium(fulcrumDelta, dampingDelta, nowSec) {
+        state.p2LastActive = nowSec;
+        state.p2Activity = 1.0;
+
+        if (fulcrumDelta !== 0) {
+          state.fulcrumOffset = Math.max(-1.0, Math.min(1.0, state.fulcrumOffset + fulcrumDelta));
+          state.flashTimers.jl = 0.10;
+        }
+        if (dampingDelta !== 0) {
+          state.damping = Math.max(0.05, Math.min(0.95, state.damping + dampingDelta));
+          state.flashTimers.ik = 0.10;
+        }
+        state.stereoFilterHz = 260 + state.damping * 2400;
+      }
+
+      // =========================================================================
+      // 5. HARDWARE INPUT ENGINE (W3C GAMEPAD API + KEYBOARD FALLBACK)
+      // =========================================================================
+      const keysDown = new Set();
+      const prevPadButtons = [new Array(18).fill(false), new Array(18).fill(false)];
+
+      window.addEventListener('keydown', (e) => {
+        const code = e.code;
+        if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(code)) {
+          e.preventDefault();
+        }
+        if (e.repeat) return;
+
+        if (!state.audioStarted && (code === 'Enter' || code === 'Space' || code.startsWith('Key') || code.startsWith('Arrow'))) {
+          initAudio();
+        }
+        keysDown.add(code);
+
+        if (code === 'KeyW') triggerP1Impulse('w');
+        else if (code === 'KeyS') triggerP1Impulse('s');
+        else if (code === 'KeyA') triggerP1Impulse('a');
+        else if (code === 'KeyD') triggerP1Impulse('d');
+      });
+
+      window.addEventListener('keyup', (e) => {
+        keysDown.delete(e.code);
+      });
+
+      function pollHardware(dt, nowSec) {
+        // P2 Keyboard continuous controls (IJKL + Arrows)
+        let fDelta = 0;
+        let dDelta = 0;
+        if (keysDown.has('KeyJ') || keysDown.has('ArrowLeft')) fDelta -= 0.85 * dt;
+        if (keysDown.has('KeyL') || keysDown.has('ArrowRight')) fDelta += 0.85 * dt;
+        if (keysDown.has('KeyI') || keysDown.has('ArrowUp')) dDelta += 0.65 * dt;
+        if (keysDown.has('KeyK') || keysDown.has('ArrowDown')) dDelta -= 0.65 * dt;
+        if (fDelta !== 0 || dDelta !== 0) {
+          adjustP2Equilibrium(fDelta, dDelta, nowSec);
+        }
+
+        const rawPads = navigator.getGamepads ? navigator.getGamepads() : [];
+        const pads = [];
+        for (let i = 0; i < rawPads.length; i++) {
+          if (rawPads[i] && rawPads[i].connected) pads.push(rawPads[i]);
+        }
+        state.connectedPads = pads.length;
+        const useSplit = state.padMode === 'SPLIT' || (state.padMode === 'AUTO' && pads.length === 1);
+
+        if (pads.length === 0) {
+          state.activeRouteLabel = '0 PADS // KBD ACTIVE';
+          return;
+        }
+        state.activeRouteLabel = useSplit
+          ? '1 PAD [SPLIT L=P1 R=P2]'
+          : `${pads.length} PADS [DUAL P0/P1]`;
+
+        const pressedEdge = (padIdx, btnIdx, pad) => {
+          const isDown = !!(pad.buttons[btnIdx] && pad.buttons[btnIdx].pressed);
+          const wasDown = prevPadButtons[padIdx][btnIdx];
+          prevPadButtons[padIdx][btnIdx] = isDown;
+          if (isDown && !wasDown && !state.audioStarted) initAudio();
+          return isDown && !wasDown;
+        };
+
+        const p1Pad = pads[0];
+        if (p1Pad) {
+          if (pressedEdge(0, 12, p1Pad)) triggerP1Impulse('w');
+          if (pressedEdge(0, 13, p1Pad)) triggerP1Impulse('s');
+          if (pressedEdge(0, 14, p1Pad)) triggerP1Impulse('a');
+          if (pressedEdge(0, 15, p1Pad)) triggerP1Impulse('d');
+
+          if (!useSplit) {
+            if (pressedEdge(0, 3, p1Pad)) triggerP1Impulse('w');
+            if (pressedEdge(0, 0, p1Pad)) triggerP1Impulse('s');
+            if (pressedEdge(0, 2, p1Pad)) triggerP1Impulse('a');
+            if (pressedEdge(0, 1, p1Pad)) triggerP1Impulse('d');
+          } else {
+            // Split mode right half = P2 analog right stick + face nudge
+            const rx = Math.abs(p1Pad.axes[2] || 0) > 0.12 ? p1Pad.axes[2] : 0;
+            const ry = Math.abs(p1Pad.axes[3] || 0) > 0.12 ? -p1Pad.axes[3] : 0;
+            let f = rx * 0.9 * dt;
+            let d = ry * 0.7 * dt;
+            if (p1Pad.buttons[2]?.pressed) f -= 0.7 * dt;
+            if (p1Pad.buttons[1]?.pressed) f += 0.7 * dt;
+            if (p1Pad.buttons[3]?.pressed) d += 0.6 * dt;
+            if (p1Pad.buttons[0]?.pressed) d -= 0.6 * dt;
+            if (f !== 0 || d !== 0) {
+              state.flashTimers.stick = 0.12;
+              adjustP2Equilibrium(f, d, nowSec);
+            }
+          }
+        }
+
+        if (!useSplit && pads[1]) {
+          const p2Pad = pads[1];
+          const lx = Math.abs(p2Pad.axes[0] || 0) > 0.12 ? p2Pad.axes[0] : 0;
+          const ly = Math.abs(p2Pad.axes[1] || 0) > 0.12 ? -p2Pad.axes[1] : 0;
+          const rx = Math.abs(p2Pad.axes[2] || 0) > 0.12 ? p2Pad.axes[2] : 0;
+          const ry = Math.abs(p2Pad.axes[3] || 0) > 0.12 ? -p2Pad.axes[3] : 0;
+          let f = (lx + rx) * 0.9 * dt;
+          let d = (ly + ry) * 0.7 * dt;
+          if (p2Pad.buttons[14]?.pressed || p2Pad.buttons[2]?.pressed) f -= 0.7 * dt;
+          if (p2Pad.buttons[15]?.pressed || p2Pad.buttons[1]?.pressed) f += 0.7 * dt;
+          if (p2Pad.buttons[12]?.pressed || p2Pad.buttons[3]?.pressed) d += 0.6 * dt;
+          if (p2Pad.buttons[13]?.pressed || p2Pad.buttons[0]?.pressed) d -= 0.6 * dt;
+          if (f !== 0 || d !== 0) {
+            state.flashTimers.stick = 0.12;
+            adjustP2Equilibrium(f, d, nowSec);
+          }
+        }
+      }
+
+      // =========================================================================
+      // 6. COUPLED CALDER MOBILE PHYSICS & SYNC STATE MACHINE
+      // =========================================================================
+      function updateState(dt, nowSec) {
+        // Gentle gravitational/air-current drift so equilibrium requires active cooperation
+        const breezeTorque = Math.sin(nowSec * 0.55) * 0.16 + Math.cos(nowSec * 0.23) * 0.08;
+
+        // Primary beam physics: fulcrumOffset applies counter-torque
+        const springK = 3.2;
+        const dampCoeff = 0.4 + state.damping * 4.4;
+        const torque1 = -springK * state.theta1 + (state.fulcrumOffset * -1.8) + breezeTorque - 0.55 * (state.theta2L - state.theta2R);
+        state.omega1 += torque1 * dt;
+        state.omega1 *= Math.exp(-dampCoeff * dt);
+        state.theta1 += state.omega1 * dt;
+        state.theta1 = Math.max(-0.85, Math.min(0.85, state.theta1));
+
+        // Left & right suspended sub-beams
+        const torque2L = -4.8 * (state.theta2L - state.theta1 * 0.6) + state.omega1 * 0.7;
+        state.omega2L += torque2L * dt;
+        state.omega2L *= Math.exp(-(0.35 + state.damping * 2.2) * dt);
+        state.theta2L += state.omega2L * dt;
+
+        const torque2R = -4.8 * (state.theta2R + state.theta1 * 0.6) - state.omega1 * 0.7;
+        state.omega2R += torque2R * dt;
+        state.omega2R *= Math.exp(-(0.35 + state.damping * 2.2) * dt);
+        state.theta2R += state.omega2R * dt;
+
+        // Kinetic energy & turbulence tracking
+        state.kineticEnergy = Math.max(0, state.kineticEnergy - 0.14 * dt);
+        const rawChaos = Math.min(1.0, (Math.abs(state.omega1) * 0.55 + Math.abs(state.omega2L) * 0.22 + Math.abs(state.theta1) * 1.1));
+        state.turbulence = state.turbulence * 0.88 + rawChaos * 0.12;
+
+        // Activity windows
+        const p1Age = nowSec - state.p1LastActive;
+        const p2Age = nowSec - state.p2LastActive;
+        state.p1Activity = Math.max(0, 1.0 - p1Age / INACTIVITY_TIMEOUT);
+        state.p2Activity = Math.max(0, 1.0 - p2Age / INACTIVITY_TIMEOUT);
+        const bothActive = p1Age <= INACTIVITY_TIMEOUT && p2Age <= INACTIVITY_TIMEOUT;
+
+        // Equilibrium condition:
+        // P1 must maintain living cadence (0.22 <= kineticEnergy <= 0.85)
+        // P2 must balance tilt (|theta1| < 0.12 rad) and keep turbulence controlled (< 0.32)
+        const inCadence = state.kineticEnergy >= 0.22 && state.kineticEnergy <= 0.86;
+        const inBalance = Math.abs(state.theta1) < 0.12 && state.turbulence < 0.34;
+
+        if (!bothActive) {
+          // Niemand kan alleen verder: immediate decay when either player stops
+          state.syncFactor = Math.max(0, state.syncFactor - 0.22 * dt);
+        } else if (inCadence && inBalance) {
+          state.syncFactor = Math.min(1.0, state.syncFactor + 0.21 * dt);
+        } else {
+          const penalty = state.turbulence > 0.45 ? 0.18 : 0.08;
+          state.syncFactor = Math.max(0, state.syncFactor - penalty * dt);
+        }
+
+        // Harmonic dissonance detune in cents
+        state.detuneCents = state.syncFactor >= LOCK_THRESHOLD
+          ? 0
+          : Math.round((Math.abs(state.theta1) * 95 + state.turbulence * 55) * (state.theta1 >= 0 ? 1 : -1));
+
+        for (const k of Object.keys(state.flashTimers)) {
+          if (state.flashTimers[k] > 0) state.flashTimers[k] = Math.max(0, state.flashTimers[k] - dt);
+        }
+
+        state.isLocked = state.syncFactor >= LOCK_THRESHOLD;
+      }
+
+      function syncAudioParams() {
+        if (!audio) return;
+        audio.triadFilter.frequency.rampTo(state.stereoFilterHz, 0.06);
+        audio.widener.width.rampTo(0.2 + state.damping * 0.75, 0.08);
+
+        // Pure 43.65 Hz resonant tone swells in above 0.68 and locks brightly at >= 0.80
+        const resTarget = state.syncFactor >= 0.68
+          ? Math.min(0.42, (state.syncFactor - 0.65) * 1.2)
+          : 0.0;
+        audio.resonantGain.gain.rampTo(resTarget, 0.18);
+      }
+
+      // =========================================================================
+      // 7. CALDER KINETIC SCULPTURE CANVAS RENDERER (ZERO GLOW, 1PX HAIRLINES)
+      // =========================================================================
+      function resizeCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const rect = canvas.parentElement.getBoundingClientRect();
+        canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+        canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      window.addEventListener('resize', resizeCanvas);
+      resizeCanvas();
+
+      function renderCanvas() {
+        const w = canvas.clientWidth;
+        const h = canvas.clientHeight;
+        ctx.clearRect(0, 0, w, h);
+
+        const locked = state.isLocked;
+        const accent = locked ? '#00F0FF' : '#F4F4F5';
+        const cx = w / 2;
+        const topY = 48;
+        const pivotY = Math.min(h * 0.34, 155);
+
+        // Background technical calibration ticks
+        ctx.strokeStyle = '#1E222B';
+        ctx.lineWidth = 1;
+
+        // Horizontal 0.00 deg reference horizon across pivot
+        ctx.setLineDash([4, 6]);
+        ctx.beginPath();
+        ctx.moveTo(24, Math.floor(pivotY) + 0.5);
+        ctx.lineTo(w - 24, Math.floor(pivotY) + 0.5);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Center vertical plumb line
+        ctx.strokeStyle = locked ? '#00F0FF' : '#1E222B';
+        ctx.beginPath();
+        ctx.moveTo(Math.floor(cx) + 0.5, topY);
+        ctx.lineTo(Math.floor(cx) + 0.5, h - 54);
+        ctx.stroke();
+
+        // Main suspension wire from ceiling anchor to movable fulcrum
+        const beamHalf = Math.min(w * 0.36, 250);
+        const fulcrumShiftPx = state.fulcrumOffset * 38;
+        const p1x = cx;
+        const p1y = pivotY;
+
+        ctx.strokeStyle = '#71717A';
+        ctx.beginPath();
+        ctx.moveTo(cx, topY);
+        ctx.lineTo(p1x, p1y);
+        ctx.stroke();
+
+        // Primary Beam (Tier 1) endpoints rotated by state.theta1
+        const c1 = Math.cos(state.theta1);
+        const s1 = Math.sin(state.theta1);
+        const leftArm = beamHalf + fulcrumShiftPx;
+        const rightArm = beamHalf - fulcrumShiftPx;
+
+        const L1x = p1x - leftArm * c1;
+        const L1y = p1y - leftArm * s1;
+        const R1x = p1x + rightArm * c1;
+        const R1y = p1y + rightArm * s1;
+
+        ctx.strokeStyle = accent;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(L1x, L1y);
+        ctx.lineTo(R1x, R1y);
+        ctx.stroke();
+
+        // Fulcrum collar indicator
+        ctx.fillStyle = locked ? '#00F0FF' : '#F4F4F5';
+        ctx.fillRect(Math.floor(p1x - 4), Math.floor(p1y - 4), 8, 8);
+
+        // Counterweight sliding indicator along Tier 1
+        const cwX = p1x + state.fulcrumOffset * (beamHalf * 0.45) * c1;
+        const cwY = p1y + state.fulcrumOffset * (beamHalf * 0.45) * s1;
+        ctx.strokeStyle = locked ? '#00F0FF' : '#71717A';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(Math.floor(cwX - 6) + 0.5, Math.floor(cwY - 6) + 0.5, 12, 12);
+
+        // Left Sub-Assembly (Tier 2L — P1 Kinetic Impulse target)
+        const dropL = 78;
+        const L2PivotX = L1x;
+        const L2PivotY = L1y + dropL;
+        ctx.strokeStyle = '#71717A';
+        ctx.beginPath();
+        ctx.moveTo(L1x, L1y);
+        ctx.lineTo(L2PivotX, L2PivotY);
+        ctx.stroke();
+
+        const subHalfL = Math.min(w * 0.14, 92);
+        const c2L = Math.cos(state.theta2L);
+        const s2L = Math.sin(state.theta2L);
+        const L2Ax = L2PivotX - subHalfL * c2L;
+        const L2Ay = L2PivotY - subHalfL * s2L;
+        const L2Bx = L2PivotX + subHalfL * 0.85 * c2L;
+        const L2By = L2PivotY + subHalfL * 0.85 * s2L;
+
+        ctx.strokeStyle = accent;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(L2Ax, L2Ay);
+        ctx.lineTo(L2Bx, L2By);
+        ctx.stroke();
+
+        // Left Calder Counterweight Disc (Outer) + Geometric Blade (Inner)
+        const discRadius = 18 + state.kineticEnergy * 10;
+        ctx.strokeStyle = accent;
+        ctx.fillStyle = '#08090A';
+        ctx.beginPath();
+        ctx.arc(L2Ax, L2Ay + 34, discRadius, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(L2Ax, L2Ay);
+        ctx.lineTo(L2Ax, L2Ay + 34 - discRadius);
+        ctx.stroke();
+
+        // Inner small counterweight rectangle
+        ctx.beginPath();
+        ctx.moveTo(L2Bx, L2By);
+        ctx.lineTo(L2Bx, L2By + 28);
+        ctx.stroke();
+        ctx.fillStyle = locked ? '#00F0FF' : '#F4F4F5';
+        ctx.fillRect(Math.floor(L2Bx - 12), Math.floor(L2By + 28), 24, 10);
+
+        // Right Sub-Assembly (Tier 2R — P2 Stabilizer counterweight)
+        const dropR = 96;
+        const R2PivotX = R1x;
+        const R2PivotY = R1y + dropR;
+        ctx.strokeStyle = '#71717A';
+        ctx.beginPath();
+        ctx.moveTo(R1x, R1y);
+        ctx.lineTo(R2PivotX, R2PivotY);
+        ctx.stroke();
+
+        const subHalfR = Math.min(w * 0.15, 98);
+        const c2R = Math.cos(state.theta2R);
+        const s2R = Math.sin(state.theta2R);
+        const R2Ax = R2PivotX - subHalfR * 0.8 * c2R;
+        const R2Ay = R2PivotY - subHalfR * 0.8 * s2R;
+        const R2Bx = R2PivotX + subHalfR * c2R;
+        const R2By = R2PivotY + subHalfR * s2R;
+
+        ctx.strokeStyle = accent;
+        ctx.beginPath();
+        ctx.moveTo(R2Ax, R2Ay);
+        ctx.lineTo(R2Bx, R2By);
+        ctx.stroke();
+
+        // Right Counterweights: Concentric Ring + Precision Triangle
+        ctx.beginPath();
+        ctx.moveTo(R2Ax, R2Ay);
+        ctx.lineTo(R2Ax, R2Ay + 26);
+        ctx.stroke();
+        ctx.strokeStyle = accent;
+        ctx.beginPath();
+        ctx.arc(R2Ax, R2Ay + 40, 14, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(R2Bx, R2By);
+        ctx.lineTo(R2Bx, R2By + 36);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(R2Bx, R2By + 36);
+        ctx.lineTo(R2Bx - 16, R2By + 64);
+        ctx.lineTo(R2Bx + 16, R2By + 64);
+        ctx.closePath();
+        ctx.stroke();
+
+        // Angular tilt arc readout at center pivot
+        ctx.strokeStyle = locked ? '#00F0FF' : '#71717A';
+        ctx.beginPath();
+        ctx.arc(p1x, p1y, 34, Math.min(0, state.theta1), Math.max(0, state.theta1));
+        ctx.stroke();
+      }
+
+      // =========================================================================
+      // 8. DOM TELEMETRY PROJECTION
+      // =========================================================================
+      function renderDOM() {
+        const locked = state.isLocked;
+        const deg = (state.theta1 * 180) / Math.PI;
+
+        navClock.textContent = `${BPM.toFixed(1)} BPM // 43.65 HZ`;
+        navPads.textContent = state.activeRouteLabel;
+        navTilt.textContent = `${deg >= 0 ? '+' : ''}${deg.toFixed(2)} DEG`;
+        navSync.textContent = `${state.syncFactor.toFixed(2)} / 1.00`;
+        navSync.classList.toggle('is-locked', locked);
+
+        p1Status.textContent = state.p1Activity > 0.05 ? 'ACTIVE' : 'IDLE';
+        p2Status.textContent = state.p2Activity > 0.05 ? 'ACTIVE' : 'IDLE';
+
+        mEnergy.textContent = `${Math.round(state.kineticEnergy * 100)}%`;
+        barEnergy.style.width = `${Math.round(state.kineticEnergy * 100)}%`;
+        barEnergy.classList.toggle('is-locked', locked);
+
+        mP1Cadence.textContent = state.kineticEnergy < 0.22
+          ? 'LOW (PULSE)'
+          : state.kineticEnergy > 0.86
+            ? 'OVERDRIVE'
+            : 'IN CADENCE';
+
+        mPan.textContent = `${state.lastClickPan >= 0 ? '+' : ''}${state.lastClickPan.toFixed(2)}`;
+        mDetune.textContent = `${state.detuneCents >= 0 ? '+' : ''}${state.detuneCents} CENTS`;
+
+        mDamping.textContent = `${Math.round(state.damping * 100)}%`;
+        barDamping.style.width = `${Math.round(state.damping * 100)}%`;
+
+        mFilterWidth.textContent = `${Math.round(state.stereoFilterHz)} HZ`;
+        mTurb.textContent = state.turbulence.toFixed(2);
+        mSyncPct.textContent = state.syncFactor.toFixed(2);
+        barSync.style.width = `${Math.round(state.syncFactor * 100)}%`;
+        barSync.classList.toggle('is-locked', locked);
+
+        hudGravity.textContent = `FULCRUM OFFSET: ${state.fulcrumOffset >= 0 ? '+' : ''}${state.fulcrumOffset.toFixed(2)}`;
+        const dbApprox = state.syncFactor >= 0.68
+          ? (-24 + Math.min(1, (state.syncFactor - 0.65) * 3) * 20).toFixed(1) + ' DB'
+          : '-INF DB';
+        hudResonance.textContent = `43.65 HZ TONE: ${dbApprox}`;
+
+        unlockBanner.classList.toggle('visible', locked);
+        cadenceNote.classList.toggle('is-locked', locked);
+        btnAudio.classList.toggle('is-locked', locked);
+
+        for (const [k, t] of Object.entries(state.flashTimers)) {
+          const el = document.getElementById(`c-${k}`);
+          if (el) {
+            el.classList.toggle('active', t > 0);
+            el.classList.toggle('locked-active', locked && t > 0);
+          }
+        }
+      }
+
+      // =========================================================================
+      // 9. BUTTONS & MAIN LOOP
+      // =========================================================================
+      btnStartOverlay.addEventListener('click', () => initAudio());
+      btnAudio.addEventListener('click', () => {
+        if (!state.audioStarted) initAudio();
+      });
+      btnPadMode.addEventListener('click', () => {
+        const order = ['AUTO', 'SPLIT', 'DUAL'];
+        const next = order[(order.indexOf(state.padMode) + 1) % order.length];
+        state.padMode = next;
+        btnPadMode.textContent = `MODE: ${next}`;
+      });
+      btnReset.addEventListener('click', () => {
+        state.syncFactor = 0.0;
+        state.isLocked = false;
+        state.theta1 = 0.18;
+        state.omega1 = 0;
+        state.theta2L = -0.14;
+        state.omega2L = 0;
+        state.theta2R = 0.10;
+        state.omega2R = 0;
+        state.fulcrumOffset = 0.14;
+        state.kineticEnergy = 0.0;
+        state.turbulence = 0.15;
+      });
+
+      let lastFrameMs = performance.now();
+      function frame(nowMs) {
+        const dt = Math.min(0.05, Math.max(0.001, (nowMs - lastFrameMs) / 1000));
+        lastFrameMs = nowMs;
+        const nowSec = nowMs / 1000;
+
+        pollHardware(dt, nowSec);
+        updateState(dt, nowSec);
+        syncAudioParams();
+        renderCanvas();
+        renderDOM();
+
+        requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    })();
+  </script>
+</body>
+</html>
