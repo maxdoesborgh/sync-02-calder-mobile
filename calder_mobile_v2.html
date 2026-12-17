@@ -1,0 +1,3110 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      const savedScheme = localStorage.getItem('color-scheme');
+      if (savedScheme === 'light' || savedScheme === 'dark') {
+        document.querySelector('meta[name="color-scheme"]').content = savedScheme;
+      }
+    } catch (_) {}
+  </script>
+  <title>LEVEL 03 — SYNC // 02 CALDER MOBILE v2</title>
+  <meta name="description" content="Night of the Nerds Level 03 — SYNC Prototype 02 v2: The Calder Mobile als instrument voor twee. Speler 1 is de motor, speler 2 is de stem. 128 BPM, F mineur, vier lagen.">
+  <link rel="canonical" href="https://maxdoesborgh.github.io/sync-02-calder-mobile/">
+  <meta property="og:title" content="LEVEL 03 — SYNC // 02 CALDER MOBILE v2">
+  <meta property="og:description" content="The Calder Mobile als instrument voor twee. Speler 1 is de motor, speler 2 is de stem. 128 BPM, F mineur, vier lagen + MP4 QR-download.">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="nl_NL">
+  <meta property="og:image" content="https://maxdoesborgh.github.io/sync-02-calder-mobile/preview.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="LEVEL 03 — SYNC // 02 CALDER MOBILE v2">
+  <meta name="twitter:description" content="Coöperatief kinetisch muziekinstrument voor twee spelers (128 BPM, F mineur) met live MP4-opname en QR-download.">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "LEVEL 03 — SYNC // 02 CALDER MOBILE v2",
+    "applicationCategory": "MultimediaApplication",
+    "operatingSystem": "Web Browser (Chrome, Safari)",
+    "author": [
+      { "@type": "Person", "name": "Tim" },
+      { "@type": "Person", "name": "Max Doesborgh" }
+    ],
+    "description": "Night of the Nerds Level 03 — SYNC Prototype 02 v2: The Calder Mobile als instrument voor twee met live MP4-opname en WebRTC QR-download."
+  }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light dark;
+
+      /* Raw Light (Galerie White-Cube / Stedelijk Papier) & Dark (Technisch Mat-Leisteen) tokens */
+      --bg-light: #F5F2EB;
+      --bg-dark: #08090A;
+      --surface-glass-light: rgba(245, 242, 235, 0.93);
+      --surface-glass-dark: rgba(8, 9, 10, 0.92);
+      --overlay-bg-light: rgba(245, 242, 235, 0.95);
+      --overlay-bg-dark: rgba(8, 9, 10, 0.95);
+      --border-light: #D5D0C5;
+      --border-dark: #1E222B;
+      --border-strong-light: #9C9689;
+      --border-strong-dark: #3A3F4B;
+      --text-light: #141518;
+      --text-dark: #F4F4F5;
+      --muted-light: #625F58;
+      --muted-dark: #71717A;
+      --p1-light: #3B3127;
+      --p1-dark: #F2E6CF;
+      --p2-light: #284566;
+      --p2-dark: #A9BCD0;
+
+      /* Authentieke Alexander Calder pigmenten (afgestemd op zowel galerie-licht als donker) */
+      --calder-red-light: #C93E22;
+      --calder-red-dark: #D4472B;
+      --calder-blue-light: #1D4DA8;
+      --calder-blue-dark: #2155B8;
+      --calder-yellow-light: #E2A822;
+      --calder-yellow-dark: #EAB838;
+      /* 4e Calder-pigment: Mat Zwart in lichte galerieruimte (zoals op de foto), Krijtwit op donker leisteen */
+      --calder-contrast-light: #18191C;
+      --calder-contrast-dark: #F4EFE4;
+      --calder-contrast-fg-light: #F5F2EB;
+      --calder-contrast-fg-dark: #08090A;
+
+      --lock-ink-light: #8C5B00;
+      --lock-ink-dark: #EAB838;
+      --lock-border-light: #C98A0E;
+      --lock-border-dark: #EAB838;
+      --lock-soft-light: rgba(226, 168, 34, 0.22);
+      --lock-soft-dark: rgba(234, 184, 56, 0.16);
+      --sync-border-light: rgba(201, 138, 14, 0.62);
+      --sync-border-dark: rgba(234, 184, 56, 0.55);
+
+      --calder-ivory: #F4EFE4;
+      --calder-carbon: #141518;
+
+      /* Fallback defaults (light) voor oudere browsers zonder light-dark() */
+      --bg: var(--bg-light);
+      --surface-glass: var(--surface-glass-light);
+      --overlay-bg: var(--overlay-bg-light);
+      --border: var(--border-light);
+      --border-strong: var(--border-strong-light);
+      --text: var(--text-light);
+      --muted: var(--muted-light);
+      --p1: var(--p1-light);
+      --p2: var(--p2-light);
+      --calder-red: var(--calder-red-light);
+      --calder-blue: var(--calder-blue-light);
+      --calder-yellow: var(--calder-yellow-light);
+      --calder-contrast: var(--calder-contrast-light);
+      --calder-contrast-fg: var(--calder-contrast-fg-light);
+      --lock-ink: var(--lock-ink-light);
+      --lock-border: var(--lock-border-light);
+      --lock-soft: var(--lock-soft-light);
+      --sync-border: var(--sync-border-light);
+
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      --panel-w: clamp(264px, 21vw, 360px);
+      accent-color: var(--calder-red);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: var(--bg-dark);
+        --surface-glass: var(--surface-glass-dark);
+        --overlay-bg: var(--overlay-bg-dark);
+        --border: var(--border-dark);
+        --border-strong: var(--border-strong-dark);
+        --text: var(--text-dark);
+        --muted: var(--muted-dark);
+        --p1: var(--p1-dark);
+        --p2: var(--p2-dark);
+        --calder-red: var(--calder-red-dark);
+        --calder-blue: var(--calder-blue-dark);
+        --calder-yellow: var(--calder-yellow-dark);
+        --calder-contrast: var(--calder-contrast-dark);
+        --calder-contrast-fg: var(--calder-contrast-fg-dark);
+        --lock-ink: var(--lock-ink-dark);
+        --lock-border: var(--lock-border-dark);
+        --lock-soft: var(--lock-soft-dark);
+        --sync-border: var(--sync-border-dark);
+      }
+    }
+
+    :root:has(> head > meta[name="color-scheme"][content="dark"]) {
+      color-scheme: dark;
+      --bg: var(--bg-dark);
+      --surface-glass: var(--surface-glass-dark);
+      --overlay-bg: var(--overlay-bg-dark);
+      --border: var(--border-dark);
+      --border-strong: var(--border-strong-dark);
+      --text: var(--text-dark);
+      --muted: var(--muted-dark);
+      --p1: var(--p1-dark);
+      --p2: var(--p2-dark);
+      --calder-red: var(--calder-red-dark);
+      --calder-blue: var(--calder-blue-dark);
+      --calder-yellow: var(--calder-yellow-dark);
+      --calder-contrast: var(--calder-contrast-dark);
+      --calder-contrast-fg: var(--calder-contrast-fg-dark);
+      --lock-ink: var(--lock-ink-dark);
+      --lock-border: var(--lock-border-dark);
+      --lock-soft: var(--lock-soft-dark);
+      --sync-border: var(--sync-border-dark);
+    }
+
+    :root:has(> head > meta[name="color-scheme"][content="light"]) {
+      color-scheme: light;
+      --bg: var(--bg-light);
+      --surface-glass: var(--surface-glass-light);
+      --overlay-bg: var(--overlay-bg-light);
+      --border: var(--border-light);
+      --border-strong: var(--border-strong-light);
+      --text: var(--text-light);
+      --muted: var(--muted-light);
+      --p1: var(--p1-light);
+      --p2: var(--p2-light);
+      --calder-red: var(--calder-red-light);
+      --calder-blue: var(--calder-blue-light);
+      --calder-yellow: var(--calder-yellow-light);
+      --calder-contrast: var(--calder-contrast-light);
+      --calder-contrast-fg: var(--calder-contrast-fg-light);
+      --lock-ink: var(--lock-ink-light);
+      --lock-border: var(--lock-border-light);
+      --lock-soft: var(--lock-soft-light);
+      --sync-border: var(--sync-border-light);
+    }
+
+    @supports (color: light-dark(white, black)) {
+      :root {
+        --bg: light-dark(var(--bg-light), var(--bg-dark));
+        --surface-glass: light-dark(var(--surface-glass-light), var(--surface-glass-dark));
+        --overlay-bg: light-dark(var(--overlay-bg-light), var(--overlay-bg-dark));
+        --border: light-dark(var(--border-light), var(--border-dark));
+        --border-strong: light-dark(var(--border-strong-light), var(--border-strong-dark));
+        --text: light-dark(var(--text-light), var(--text-dark));
+        --muted: light-dark(var(--muted-light), var(--muted-dark));
+        --p1: light-dark(var(--p1-light), var(--p1-dark));
+        --p2: light-dark(var(--p2-light), var(--p2-dark));
+        --calder-red: light-dark(var(--calder-red-light), var(--calder-red-dark));
+        --calder-blue: light-dark(var(--calder-blue-light), var(--calder-blue-dark));
+        --calder-yellow: light-dark(var(--calder-yellow-light), var(--calder-yellow-dark));
+        --calder-contrast: light-dark(var(--calder-contrast-light), var(--calder-contrast-dark));
+        --calder-contrast-fg: light-dark(var(--calder-contrast-fg-light), var(--calder-contrast-fg-dark));
+        --lock-ink: light-dark(var(--lock-ink-light), var(--lock-ink-dark));
+        --lock-border: light-dark(var(--lock-border-light), var(--lock-border-dark));
+        --lock-soft: light-dark(var(--lock-soft-light), var(--lock-soft-dark));
+        --sync-border: light-dark(var(--sync-border-light), var(--sync-border-dark));
+      }
+    }
+
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+    }
+
+    /* CSS-native branching voor de 2-state theme toggle (geen JS nodig om juiste label te tonen) */
+    .theme-opt-to-light { display: none; }
+    .theme-opt-to-dark { display: inline-flex; align-items: center; gap: 5px; }
+    @media (prefers-color-scheme: dark) {
+      .theme-opt-to-light { display: inline-flex; align-items: center; gap: 5px; }
+      .theme-opt-to-dark { display: none; }
+    }
+    :root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-opt-to-light {
+      display: inline-flex; align-items: center; gap: 5px;
+    }
+    :root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-opt-to-dark {
+      display: none;
+    }
+    :root:has(> head > meta[name="color-scheme"][content="light"]) .theme-opt-to-light {
+      display: none;
+    }
+    :root:has(> head > meta[name="color-scheme"][content="light"]) .theme-opt-to-dark {
+      display: inline-flex; align-items: center; gap: 5px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      overflow: hidden;
+    }
+
+    body {
+      display: grid;
+      grid-template-rows: auto auto 1fr auto;
+      height: 100vh;
+      height: 100dvh;
+    }
+
+    :focus-visible { outline: 1px solid var(--text); outline-offset: 2px; }
+
+    /* ---------- HEADER ---------- */
+    .sys-header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--border);
+    }
+    .brand-block { display: flex; align-items: baseline; gap: 12px; }
+    .brand-title {
+      font-size: clamp(0.85rem, 1.2vw, 1rem); font-weight: 900;
+      letter-spacing: 0.08em; text-transform: uppercase;
+    }
+    .brand-sub { font-family: var(--font-mono); font-size: 11px; color: var(--muted); letter-spacing: 0.06em; }
+    .header-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .btn-tech {
+      appearance: none; -webkit-appearance: none;
+      background: var(--bg); color: var(--text); border: 1px solid var(--border);
+      padding: 6px 12px; font-family: var(--font-mono); font-size: 11px; font-weight: 600;
+      letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; border-radius: 0;
+      text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn-tech:hover { border-color: var(--text); }
+    .btn-tech.is-active { background: var(--text); color: var(--bg); border-color: var(--text); }
+    .btn-tech.is-locked { border-color: var(--lock-border); color: var(--lock-ink); background: var(--bg); }
+    .btn-tech.is-recording { border-color: var(--calder-red); color: var(--calder-red); background: var(--bg); }
+
+    /* ---------- NAV TELEMETRY ---------- */
+    .sys-nav {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      border-bottom: 1px solid var(--border);
+      font-family: var(--font-mono); font-size: 11px; font-variant-numeric: tabular-nums;
+    }
+    .nav-cell {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      padding: 8px 16px; border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border); margin-bottom: -1px;
+    }
+    .nav-cell:last-child { border-right: none; }
+    .nav-label { color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+    .nav-val { font-weight: 600; white-space: nowrap; }
+    .nav-val.is-locked { color: var(--lock-ink); }
+
+    /* ---------- MAIN 3-COLUMN ---------- */
+    .mobile-main {
+      display: grid;
+      grid-template-columns: var(--panel-w) 1fr var(--panel-w);
+      min-height: 0;
+      overflow: hidden;
+    }
+    @media (max-width: 980px) {
+      html, body { overflow: auto; height: auto; }
+      body { height: auto; min-height: 100dvh; }
+      .mobile-main { grid-template-columns: 1fr; grid-template-rows: auto minmax(520px, 70vh) auto; }
+    }
+
+    .side-panel {
+      display: flex; flex-direction: column; gap: 14px;
+      padding: 16px; border-right: 1px solid var(--border);
+      min-height: 0; overflow-y: auto; overflow-x: hidden;
+      scrollbar-width: none;
+    }
+    .side-panel::-webkit-scrollbar { display: none; }
+    .side-panel.right { border-right: none; border-left: 1px solid var(--border); }
+    @media (max-width: 980px) {
+      .side-panel { border-right: none; border-bottom: 1px solid var(--border); }
+      .side-panel.right { border-left: none; border-top: 1px solid var(--border); border-bottom: none; }
+    }
+
+    .panel-kicker {
+      font-family: var(--font-mono); font-size: 10px; color: var(--muted);
+      letter-spacing: 0.12em; text-transform: uppercase;
+      display: flex; justify-content: space-between; margin-bottom: 8px;
+    }
+    .panel-kicker .status-on { color: var(--text); }
+    .panel-title {
+      font-size: 14px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+      padding-bottom: 10px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; gap: 10px;
+    }
+    .owner-chip { width: 10px; height: 10px; display: inline-block; flex: none; }
+    .owner-chip.p1 { background: var(--p1); }
+    .owner-chip.p2 { background: var(--p2); }
+    .panel-hint {
+      font-family: var(--font-mono); font-size: 11px; line-height: 1.55; color: var(--muted);
+      margin-top: 10px;
+    }
+    .panel-hint b { color: var(--text); font-weight: 600; }
+
+    .control-list { display: flex; flex-direction: column; gap: 6px; }
+    .ctrl-item {
+      border: 1px solid var(--border); padding: 7px 10px;
+      font-family: var(--font-mono); font-size: 11px;
+      display: flex; justify-content: space-between; align-items: center;
+      transition: background-color 60ms linear, color 60ms linear, border-color 60ms linear;
+    }
+    .ctrl-item.active { background: var(--text); color: var(--bg); border-color: var(--text); }
+    .ctrl-item.locked-active { background: var(--bg); border-color: var(--lock-border); color: var(--lock-ink); }
+    .ctrl-key { font-weight: 600; }
+    .ctrl-fn { font-size: 10px; opacity: 0.72; text-transform: uppercase; }
+
+    .block { display: flex; flex-direction: column; gap: 6px; }
+    .readout-label {
+      font-family: var(--font-mono); font-size: 10px; color: var(--muted);
+      letter-spacing: 0.1em; text-transform: uppercase;
+      display: flex; justify-content: space-between; gap: 8px;
+      font-variant-numeric: tabular-nums;
+    }
+    .big-readout {
+      font-family: var(--font-mono); font-size: clamp(18px, 1.6vw, 24px); font-weight: 600;
+      letter-spacing: 0.04em; font-variant-numeric: tabular-nums; white-space: nowrap;
+    }
+    .big-readout.is-locked { color: var(--lock-ink); }
+    .big-readout.is-dim { color: var(--muted); }
+    .big-readout.is-warn { color: var(--calder-red); }
+
+    /* Phase meter */
+    .phase-meter {
+      position: relative; height: 16px; border: 1px solid var(--border); background: var(--bg);
+    }
+    .pm-window, .pm-lock, .pm-center, .pm-marker { position: absolute; top: 0; bottom: 0; }
+    .pm-window { border-left: 1px solid var(--border-strong); border-right: 1px solid var(--border-strong); }
+    .pm-lock { background: var(--lock-soft); }
+    .pm-center { left: 50%; width: 1px; background: var(--muted); }
+    .pm-marker { width: 3px; margin-left: -1px; background: var(--p1); left: 50%; }
+    .pm-marker.is-locked { background: var(--lock-border); }
+    .pm-marker.is-off { background: var(--muted); }
+    .pm-scale {
+      display: flex; justify-content: space-between; font-family: var(--font-mono);
+      font-size: 9px; color: var(--muted); letter-spacing: 0.06em;
+    }
+
+    .mini-canvas {
+      display: block; width: 100%; border: 1px solid var(--border); background: var(--bg);
+    }
+    #scopeCanvas { height: 104px; }
+    #dialCanvas { height: 216px; }
+
+    .metric-list {
+      display: flex; flex-direction: column; gap: 9px;
+      font-family: var(--font-mono); font-size: 11px; font-variant-numeric: tabular-nums;
+      margin-top: auto;
+    }
+    .metric-row {
+      display: flex; justify-content: space-between; gap: 8px;
+      border-bottom: 1px solid var(--border); padding-bottom: 6px;
+    }
+    .metric-row span:first-child { color: var(--muted); }
+    .metric-row .is-locked { color: var(--lock-ink); }
+
+    .bar-track {
+      position: relative; width: 100%; height: 6px;
+      border: 1px solid var(--border); background: var(--bg); margin-top: 4px;
+    }
+    .bar-fill { height: 100%; width: 0%; background: var(--text); }
+    .bar-fill.p1 { background: var(--p1); }
+    .bar-fill.p2 { background: var(--p2); }
+    .bar-fill.p1.is-locked { background: var(--calder-red); }
+    .bar-fill.p2.is-locked { background: var(--calder-blue); }
+    .bar-fill.is-locked { background: var(--lock-border); }
+    .bar-track.bipolar .bar-fill { position: absolute; top: 0; bottom: 0; height: auto; }
+    .bar-track.bipolar::after {
+      content: ''; position: absolute; left: 50%; top: -3px; bottom: -3px; width: 1px; background: var(--muted);
+    }
+
+    .chord-readout { display: flex; align-items: baseline; gap: 12px; }
+    .chord-readout .roman { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+    .chord-readout .tones { font-family: var(--font-mono); font-size: 11px; color: var(--p2); margin-left: auto; }
+
+    /* ---------- STAGE ---------- */
+    .sculpture-stage {
+      position: relative; overflow: hidden; min-height: 0;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    #calderCanvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+    .stage-hud-top {
+      position: relative; z-index: 4; pointer-events: none;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 12px 16px; font-family: var(--font-mono); font-size: 11px; color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .hud-left { display: flex; align-items: center; gap: 12px; }
+    .beat-dots { display: flex; gap: 4px; }
+    .beat-dots span { width: 8px; height: 8px; border: 1px solid var(--border); display: block; }
+    .beat-dots span.on { background: var(--text); border-color: var(--text); }
+    .beat-dots span.on.down { background: var(--calder-red); border-color: var(--calder-red); }
+
+    .stage-hud-bottom {
+      position: relative; z-index: 4; pointer-events: none;
+      padding: 0 16px 14px; display: flex; justify-content: center;
+      width: 100%;
+    }
+
+    /* ONE Single Unified Phase & Sync Screen under the Mobile */
+    .phase-screen {
+      width: min(100%, 476px);
+      border: 1px solid var(--border);
+      background: var(--surface-glass);
+      display: flex;
+      flex-direction: column;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+    .phase-screen.is-syncing {
+      border-color: var(--sync-border);
+    }
+    .phase-screen.is-locked {
+      border-color: var(--lock-border);
+    }
+    .ps-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 11px;
+      border-bottom: 1px solid var(--border);
+      font-size: 11px;
+      letter-spacing: 0.07em;
+    }
+    .ps-title {
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+    }
+    .ps-title.is-locked {
+      color: var(--lock-ink);
+    }
+    .ps-status {
+      font-size: 10px;
+      color: var(--muted);
+      text-align: right;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .ps-status.p1 { color: var(--p1); }
+    .ps-status.p2 { color: var(--p2); }
+    .ps-status.is-locked { color: var(--lock-ink); font-weight: 600; }
+
+    #matchScopeCanvas {
+      display: block;
+      width: 100%;
+      height: 46px;
+      background: var(--bg);
+    }
+
+    .ps-phases {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border-top: 1px solid var(--border);
+      font-size: 9.5px;
+      letter-spacing: 0.08em;
+    }
+    .layer-cell {
+      position: relative;
+      padding: 5px 6px 7px;
+      border-right: 1px solid var(--border);
+      color: var(--muted);
+      text-align: center;
+      font-weight: 600;
+      overflow: hidden;
+      transition: background-color 240ms ease, color 240ms ease;
+    }
+    .layer-cell:last-child { border-right: none; }
+    .layer-cell.next { color: var(--text); }
+    /* De 4 fasen kleuren in het authentieke Calder-palet uit de foto */
+    .layer-cell:nth-child(1).on { background: var(--calder-red); color: var(--calder-ivory); }
+    .layer-cell:nth-child(2).on { background: var(--calder-blue); color: var(--calder-ivory); }
+    .layer-cell:nth-child(3).on { background: var(--calder-yellow); color: var(--calder-carbon); }
+    .layer-cell:nth-child(4).on { background: var(--calder-contrast); color: var(--calder-contrast-fg); }
+
+    .lc-bar {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      height: 2px;
+      width: 0%;
+      background: var(--lock-border);
+    }
+    .layer-cell:nth-child(1) .lc-bar { background: var(--calder-red); }
+    .layer-cell:nth-child(2) .lc-bar { background: var(--calder-blue); }
+    .layer-cell:nth-child(3) .lc-bar { background: var(--calder-yellow); }
+    .layer-cell:nth-child(4) .lc-bar { background: var(--calder-contrast); }
+
+    /* ---------- FINALE (Calder Tri-Color Samensmelting) ---------- */
+    body.is-finale .brand-title { color: var(--text); }
+    body.is-finale .side-panel:not(.right) .panel-title { color: var(--calder-red); }
+    body.is-finale .side-panel.right .panel-title { color: var(--calder-blue); }
+    body.is-finale .owner-chip.p1 { background: var(--calder-red); }
+    body.is-finale .owner-chip.p2 { background: var(--calder-blue); }
+    body.is-finale .sys-header,
+    body.is-finale .sys-footer {
+      border-image: linear-gradient(90deg, var(--calder-red) 0% 38%, var(--calder-yellow) 38% 68%, var(--calder-blue) 68% 100%) 1;
+    }
+
+    /* ---------- OVERLAY ---------- */
+    .init-overlay {
+      position: fixed; inset: 0; z-index: 50; background: var(--overlay-bg);
+      display: flex; align-items: center; justify-content: center; padding: 24px;
+    }
+    .init-overlay.hidden { display: none; }
+    .init-card { width: min(100%, 620px); border: 1px solid var(--border); background: var(--bg); padding: 28px; }
+    .init-card h1 { font-size: 20px; font-weight: 900; letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 14px; }
+    .init-card p { font-family: var(--font-mono); font-size: 12px; line-height: 1.6; color: var(--muted); margin-bottom: 14px; }
+    .init-card p b { color: var(--text); font-weight: 600; }
+    .init-card p .c1 { color: var(--p1); }
+    .init-card p .c2 { color: var(--p2); }
+    .init-specs {
+      border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+      padding: 12px 0; margin: 6px 0 20px; font-family: var(--font-mono); font-size: 11px; display: grid; gap: 6px;
+    }
+    .init-btn {
+      width: 100%; padding: 12px 16px; background: var(--text); color: var(--bg); border: 1px solid var(--text);
+      font-family: var(--font-mono); font-size: 12px; font-weight: 600; letter-spacing: 0.1em;
+      text-transform: uppercase; cursor: pointer; border-radius: 0;
+    }
+    .init-btn:hover { background: var(--bg); color: var(--text); }
+    .init-error { color: var(--calder-red) !important; display: none; }
+    .init-error.visible { display: block; }
+
+    /* ---------- RECORDING / QR DOWNLOAD MODAL ---------- */
+    .clip-modal {
+      position: fixed; inset: 0; z-index: 60; background: var(--surface-glass);
+      display: none; align-items: center; justify-content: center; padding: 20px;
+    }
+    .clip-modal.visible { display: flex; }
+    .clip-card {
+      width: min(100%, 640px); background: var(--bg); border: 1px solid var(--border);
+      padding: 24px; display: flex; flex-direction: column; gap: 18px;
+    }
+    .clip-head {
+      display: flex; justify-content: space-between; align-items: baseline;
+      border-bottom: 1px solid var(--border); padding-bottom: 10px;
+    }
+    .clip-head h2 {
+      font-size: 16px; font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase;
+    }
+    .clip-grid {
+      display: grid; grid-template-columns: 1.15fr 1fr; gap: 20px; align-items: center;
+    }
+    @media (max-width: 600px) {
+      .clip-grid { grid-template-columns: 1fr; }
+    }
+    .clip-video-wrap {
+      border: 1px solid var(--border); background: var(--bg); aspect-ratio: 1 / 1;
+      overflow: hidden; display: flex; align-items: center; justify-content: center;
+    }
+    .clip-video-wrap video { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .clip-qr-col {
+      display: flex; flex-direction: column; align-items: center; text-align: center; gap: 12px;
+    }
+    .qr-box {
+      width: 168px; height: 168px; padding: 10px; background: #FFFFFF;
+      border: 1px solid var(--border); display: flex; align-items: center; justify-content: center;
+    }
+    .qr-box img, .qr-box canvas { max-width: 100%; max-height: 100%; }
+    .qr-status {
+      font-family: var(--font-mono); font-size: 11px; line-height: 1.5; color: var(--muted);
+    }
+    .clip-actions {
+      display: flex; flex-wrap: wrap; gap: 8px; width: 100%; justify-content: center;
+    }
+
+    /* ---------- MOBILE QR RECEIVER VIEW (?clip=peerId) ---------- */
+    .receiver-screen {
+      position: fixed; inset: 0; z-index: 80; background: var(--bg);
+      display: none; flex-direction: column; align-items: center; justify-content: center;
+      padding: 24px; text-align: center;
+    }
+    .receiver-screen.visible { display: flex; }
+    .receiver-card {
+      width: min(100%, 420px); background: var(--bg); border: 1px solid var(--border);
+      padding: 24px; display: flex; flex-direction: column; align-items: center; gap: 16px;
+    }
+
+    .sys-footer {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+      padding: 10px 16px; border-top: 1px solid var(--border);
+      font-family: var(--font-mono); font-size: 11px; color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+
+  <header class="sys-header">
+    <div class="brand-block">
+      <span class="brand-title">LEVEL 03 — SYNC // 02 CALDER MOBILE v2</span>
+      <span class="brand-sub">NIGHT OF THE NERDS 2027 // MAX DOESBORGH</span>
+    </div>
+    <div class="header-controls">
+      <button type="button" id="btnRec" class="btn-tech" aria-label="Start 15 seconden video- en audio-opname">● REC 15S</button>
+      <button type="button" id="btnShowClip" class="btn-tech is-locked" style="display:none;" aria-label="Open opname en QR-code">QR // DOWNLOAD</button>
+      <button type="button" id="btnTheme" class="btn-tech">
+        <span class="theme-opt-to-light"><span aria-hidden="true">☀</span> LIGHT<span class="sr-only"> MODUS ACTIVEREN</span></span>
+        <span class="theme-opt-to-dark"><span aria-hidden="true">☾</span> DARK<span class="sr-only"> MODUS ACTIVEREN</span></span>
+      </button>
+      <button type="button" id="btnPadMode" class="btn-tech" aria-label="Wissel gamepad-modus">MODE: AUTO (KBD + PAD)</button>
+      <button type="button" id="btnAudio" class="btn-tech" aria-label="Start audio">AUDIO: STANDBY</button>
+      <button type="button" id="btnReset" class="btn-tech" aria-label="Reset">RESET</button>
+    </div>
+  </header>
+
+  <nav class="sys-nav" aria-label="Telemetrie">
+    <div class="nav-cell"><span class="nav-label">PULSE</span><span class="nav-val" id="navClock">128.0 BPM // F MIN</span></div>
+    <div class="nav-cell"><span class="nav-label">GAMEPAD BUS</span><span class="nav-val" id="navPads">0 PADS // KBD</span></div>
+    <div class="nav-cell"><span class="nav-label">PHASE Δ</span><span class="nav-val" id="navPhase">— MS</span></div>
+    <div class="nav-cell"><span class="nav-label">LAYERS</span><span class="nav-val" id="navLayers">0 / 4</span></div>
+    <div class="nav-cell"><span class="nav-label">SYNC_FACTOR</span><span class="nav-val" id="navSync">0.00 / 1.00</span></div>
+  </nav>
+
+  <main class="mobile-main">
+    <!-- ================= SPELER 1 — MOTOR ================= -->
+    <article class="side-panel" aria-label="Speler 1 — de motor">
+      <div>
+        <div class="panel-kicker"><span>VECTOR_L // MOTOR</span><span id="p1Status">IDLE</span></div>
+        <h2 class="panel-title"><span class="owner-chip p1"></span>SPELER 1 — DE MOTOR</h2>
+        <p class="panel-hint">Duw het mobiel aan als een schommel: <b>één keer heen-en-weer per maat</b>. Volg de stippellijn. Zonder jou valt alles stil.</p>
+      </div>
+
+      <div class="control-list">
+        <div class="ctrl-item" id="c-push"><span class="ctrl-key">L-STICK ← → / A D</span><span class="ctrl-fn">PUSH</span></div>
+        <div class="ctrl-item" id="c-brake"><span class="ctrl-key">L-STICK ↓ / S</span><span class="ctrl-fn">BRAKE</span></div>
+      </div>
+
+      <div class="block">
+        <div class="readout-label"><span>PHASE // SWING ⟷ BEAT</span><span id="mPhaseDeg">+0.0°</span></div>
+        <div class="big-readout is-dim" id="mPhase">NO SWING</div>
+        <div class="phase-meter" aria-hidden="true">
+          <div class="pm-window" id="pmWindow"></div>
+          <div class="pm-lock" id="pmLock"></div>
+          <div class="pm-center"></div>
+          <div class="pm-marker is-off" id="pmMarker"></div>
+        </div>
+        <div class="pm-scale"><span>EARLY −469</span><span>0 MS</span><span>+469 LATE</span></div>
+      </div>
+
+      <div class="block">
+        <div class="readout-label"><span>SCOPE // θ SWING vs BEAT</span><span>2 BARS</span></div>
+        <canvas class="mini-canvas" id="scopeCanvas" aria-hidden="true"></canvas>
+      </div>
+
+      <div class="metric-list">
+        <div>
+          <div class="metric-row"><span>AMPLITUDE</span><span id="mAmp">0.0°</span></div>
+          <div class="bar-track"><div class="bar-fill p1" id="barAmp"></div></div>
+        </div>
+        <div>
+          <div class="metric-row"><span>PUSH VECTOR</span><span id="mPush">+0.00</span></div>
+          <div class="bar-track bipolar"><div class="bar-fill p1" id="barPush"></div></div>
+        </div>
+        <div class="metric-row"><span>PERIOD (TARGET 1875)</span><span id="mPeriod">— MS</span></div>
+        <div class="metric-row"><span>PLL ASSIST</span><span id="mPll">OFF</span></div>
+        <div class="metric-row"><span>TURBULENCE</span><span id="mTurb">0.00</span></div>
+        <div class="metric-row"><span>DETUNE</span><span id="mDetune">0 CENTS</span></div>
+      </div>
+    </article>
+
+    <!-- ================= STAGE ================= -->
+    <section class="sculpture-stage" aria-label="Calder-mobiel">
+      <div class="stage-hud-top">
+        <div class="hud-left">
+          <span id="hudBar">BAR 0001 · BEAT 1</span>
+          <span class="beat-dots" id="beatDots"><span></span><span></span><span></span><span></span></span>
+        </div>
+        <span id="hudChord">CHORD Fm // i</span>
+      </div>
+
+      <canvas id="calderCanvas" aria-hidden="true"></canvas>
+
+      <div class="stage-hud-bottom">
+        <div class="phase-screen" id="phaseScreen" role="status" aria-live="polite">
+          <div class="ps-header">
+            <span class="ps-title" id="psTitle">FASE 0 / 4 — START</span>
+            <span class="ps-status" id="psStatus">KLIK OF ENTER OM TE STARTEN</span>
+          </div>
+          <canvas id="matchScopeCanvas" aria-hidden="true"></canvas>
+          <div class="ps-phases" id="layerStack">
+            <div class="layer-cell">1 · KICK<div class="lc-bar"></div></div>
+            <div class="layer-cell">2 · BASS<div class="lc-bar"></div></div>
+            <div class="layer-cell">3 · CHORDS<div class="lc-bar"></div></div>
+            <div class="layer-cell">4 · SYNC<div class="lc-bar"></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= SPELER 2 — STEM ================= -->
+    <article class="side-panel right" aria-label="Speler 2 — de stem">
+      <div>
+        <div class="panel-kicker"><span>VECTOR_R // STEM</span><span id="p2Status">IDLE</span></div>
+        <h2 class="panel-title"><span class="owner-chip p2"></span>SPELER 2 — DE STEM</h2>
+        <p class="panel-hint">Duw de rechter stick <b>naar één van de 8 ster-pijlen</b> om een akkoord te richten. Wissel of duw een pijl aan <b>vlak vóór de middenlijn</b>.</p>
+      </div>
+
+      <div class="control-list">
+        <div class="ctrl-item" id="c-dial"><span class="ctrl-key">R-STICK 8-PIJL STER / ↑↓←→ / IJKL</span><span class="ctrl-fn">RICHT PIJL</span></div>
+      </div>
+
+      <div class="block">
+        <div class="readout-label"><span>JOYSTICK STER // 8 PIJLEN</span><span id="mStick">DUW → PIJL</span></div>
+        <canvas class="mini-canvas" id="dialCanvas" aria-hidden="true"></canvas>
+      </div>
+
+      <div class="block">
+        <div class="readout-label"><span>ACTIVE VOICE</span><span id="mChordAge">HOLD</span></div>
+        <div class="chord-readout">
+          <span class="big-readout" id="mChord">Fm</span>
+          <span class="roman" id="mRoman">i</span>
+          <span class="tones" id="mTones">F · A♭ · C</span>
+        </div>
+      </div>
+
+      <div class="block">
+        <div class="readout-label"><span>CHANGE ⟷ SWING TIMING</span><span id="mRate">ON-SWING —</span></div>
+        <div class="big-readout is-dim" id="mTiming">WACHT OP ZWAAI</div>
+      </div>
+
+      <div class="metric-list">
+        <div>
+          <div class="metric-row"><span>BRIGHTNESS // LPF</span><span id="mFilter">2400 HZ</span></div>
+          <div class="bar-track"><div class="bar-fill p2" id="barFilter"></div></div>
+        </div>
+        <div>
+          <div class="metric-row"><span>SUSTAIN</span><span id="mSustain">2.0 S</span></div>
+          <div class="bar-track"><div class="bar-fill p2" id="barSustain"></div></div>
+        </div>
+        <div class="metric-row"><span>STRIKES // MID-LINE</span><span id="mStrikes">0</span></div>
+        <div class="metric-row"><span>CHIMES // WEIGHTS</span><span id="mChimes">0</span></div>
+      </div>
+    </article>
+  </main>
+
+  <footer class="sys-footer">
+    <span>REGEL: NIEMAND KAN ALLEEN VERDER // MOTOR × STEM = MUZIEK // 4 LAGEN = FULL SYNC</span>
+    <span>1 PAD: L-STICK = P1 · R-STICK = P2 | 2 PADS: PAD 0 = P1 · PAD 1 = P2 | KBD: WASD = P1 · PIJLTJES / IJKL = P2</span>
+  </footer>
+
+  <!-- ================= INIT OVERLAY ================= -->
+  <div class="init-overlay" id="initOverlay" role="dialog" aria-modal="true" aria-labelledby="initTitle">
+    <div class="init-card">
+      <h1 id="initTitle">02 // THE CALDER MOBILE — v2</h1>
+      <p>Het mobiel is een instrument voor twee, zoals een viool: de één strijkt, de ander kiest de noten.</p>
+      <p><b class="c1">SPELER 1 — DE MOTOR</b> (linker stick): duw het mobiel aan als een schommel. Precies één keer heen-en-weer per maat. Zonder jou wordt het stil.</p>
+      <p><b class="c2">SPELER 2 — DE STEM</b> (rechter stick): duw de stick in een <b>8-punts stervorm</b> richting één van de 8 pijlen om een akkoord te kiezen. Richt of wissel net vóór de middenlijn zodat jullie <b>twee oscilloscooplijnen</b> samenvallen.</p>
+      <p>Gaat het samen een paar maten goed, dan groeit er een laag bij — in de muziek én aan het mobiel. Vier lagen = <b>FULL SYNC</b>.</p>
+      <div class="init-specs">
+        <div>AUDIO: TONE.JS 14.8.49 // 128 BPM // F MINEUR // 1 MAAT = 1875 MS</div>
+        <div>INPUT: 1 PAD (L = P1, R = P2) · 2 PADS (PAD 0 = P1, PAD 1 = P2) · KEYBOARD</div>
+        <div>LAGEN: L1 KICK → L2 BASS → L3 CHORDS → L4 LEAD</div>
+      </div>
+      <p class="init-error" id="initError">TONE.JS KON NIET LADEN — CONTROLEER DE INTERNETVERBINDING EN HERLAAD.</p>
+      <button type="button" class="init-btn" id="btnStartOverlay">START AUDIO &amp; MOBIEL [KLIK / ENTER]</button>
+    </div>
+  </div>
+
+  <!-- ================= RECORDING & QR DOWNLOAD MODAL ================= -->
+  <div class="clip-modal" id="clipModal" role="dialog" aria-modal="true" aria-labelledby="clipModalTitle">
+    <div class="clip-card">
+      <div class="clip-head">
+        <h2 id="clipModalTitle">SESSION CAPTURE // QR &amp; DOWNLOAD</h2>
+        <button type="button" class="btn-tech" id="btnCloseClip">SLUIT [ESC]</button>
+      </div>
+
+      <div class="clip-grid">
+        <div class="clip-video-wrap">
+          <video id="clipPreviewVideo" controls playsinline loop></video>
+        </div>
+
+        <div class="clip-qr-col">
+          <div class="qr-box" id="qrContainer" aria-label="QR-code voor mobiele download"></div>
+          <p class="qr-status" id="qrStatusText">SCAN MET JE TELEFOON OM DE OPNAME TE ONTVANGEN.</p>
+          <div class="clip-actions">
+            <a id="btnDownloadClip" class="btn-tech is-active" download="calder-mobile-sync.mp4">DOWNLOAD .MP4</a>
+            <button type="button" id="btnShareClip" class="btn-tech" style="display:none;">DEEL / AIRDROP</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MOBILE QR RECEIVER SCREEN (?clip=peerId) ================= -->
+  <div class="receiver-screen" id="receiverScreen">
+    <div class="receiver-card">
+      <h2 style="font-size:16px;font-weight:900;letter-spacing:0.08em;text-transform:uppercase;">LEVEL 03 — CALDER MOBILE</h2>
+      <p class="qr-status" id="rxStatus">VERBINDEN MET INSTALLATIE OM OPNAME OP TE HALEN…</p>
+      <div class="clip-video-wrap" id="rxVideoWrap" style="width:100%;display:none;">
+        <video id="rxVideo" controls playsinline loop></video>
+      </div>
+      <div class="clip-actions" id="rxActions" style="display:none;">
+        <button type="button" id="btnRxShare" class="init-btn">BEWAAR OP TELEFOON</button>
+        <a id="btnRxDownload" class="btn-tech" download="calder-mobile-sync.mp4" style="margin-top:6px;">DIRECT BESTAND OPSLAAN</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // =========================================================================
+      // 0. MOBILE QR RECEIVER MODE (?clip=<peerId>)
+      // =========================================================================
+      const urlParams = new URLSearchParams(window.location.search);
+      const incomingClipPeerId = urlParams.get('clip');
+
+      if (incomingClipPeerId) {
+        const rxScreen = document.getElementById('receiverScreen');
+        const initOv = document.getElementById('initOverlay');
+        const rxStatus = document.getElementById('rxStatus');
+        const rxVideoWrap = document.getElementById('rxVideoWrap');
+        const rxVideo = document.getElementById('rxVideo');
+        const rxActions = document.getElementById('rxActions');
+        const btnRxShare = document.getElementById('btnRxShare');
+        const btnRxDownload = document.getElementById('btnRxDownload');
+
+        initOv.classList.add('hidden');
+        rxScreen.classList.add('visible');
+
+        if (typeof Peer === 'undefined') {
+          rxStatus.textContent = 'WEBRTC KON NIET LADEN — CONTROLEER INTERNET.';
+        } else {
+          const guestPeer = new Peer();
+          const chunks = [];
+          let mime = 'video/mp4';
+          let ext = 'mp4';
+          let expectedBytes = 0;
+          let receivedBytes = 0;
+
+          guestPeer.on('open', () => {
+            const conn = guestPeer.connect(incomingClipPeerId, { reliable: true });
+            conn.on('open', () => {
+              rxStatus.textContent = 'VERBONDEN — OPNAME WORDT OVERGEZET…';
+              conn.send({ type: 'REQUEST_CLIP' });
+            });
+            conn.on('data', (msg) => {
+              if (msg && msg.type === 'META') {
+                mime = msg.mime || 'video/mp4';
+                ext = msg.ext || 'mp4';
+                expectedBytes = msg.size || 0;
+              } else if (msg && msg.type === 'CHUNK') {
+                chunks.push(msg.data);
+                receivedBytes += msg.data.byteLength || 0;
+                if (expectedBytes > 0) {
+                  const pct = Math.min(100, Math.round((receivedBytes / expectedBytes) * 100));
+                  rxStatus.textContent = `DOWNLOADEN… ${pct}%`;
+                }
+              } else if (msg && msg.type === 'EOF') {
+                const blob = new Blob(chunks, { type: mime });
+                const fileName = `calder-mobile-notn.${ext}`;
+                const blobUrl = URL.createObjectURL(blob);
+                rxVideo.src = blobUrl;
+                rxVideoWrap.style.display = 'flex';
+                rxActions.style.display = 'flex';
+                btnRxDownload.href = blobUrl;
+                btnRxDownload.download = fileName;
+                rxStatus.textContent = 'OPNAME ONTVANGEN // KLAAR OM OP TE SLAAN';
+
+                const fileObj = new File([blob], fileName, { type: mime });
+                btnRxShare.addEventListener('click', async () => {
+                  if (navigator.canShare && navigator.canShare({ files: [fileObj] })) {
+                    try {
+                      await navigator.share({
+                        title: 'Level 03 — Calder Mobile (Night of the Nerds)',
+                        files: [fileObj]
+                      });
+                      return;
+                    } catch (_) {}
+                  }
+                  btnRxDownload.click();
+                });
+              }
+            });
+            conn.on('error', () => {
+              rxStatus.textContent = 'VERBINDING ONDERBROKEN — HOUD QR-VENSTER OPEN EN SCAN OPNIEUW.';
+            });
+          });
+        }
+        return;
+      }
+
+      // =========================================================================
+      // 1. CONSTANTS & TUNING
+      // =========================================================================
+      const BPM = 128;
+      const BEAT = 60 / BPM;            // 0.46875 s
+      const BAR = BEAT * 4;             // 1.875 s — één heen-en-weer per maat
+      const BAR_MS = BAR * 1000;
+      const QUARTER_BAR_MS = BAR_MS / 4; // max crossing error (469 ms)
+      const OMEGA0 = (2 * Math.PI) / BAR;
+
+      const TUNING = {
+        pushGain: 0.9,          // stick → torque
+        baseDamping: 0.32,      // natural decay (≈ 6 s to stillness)
+        satDamping: 3.0,        // soft amplitude limiter
+        idleDamping: 0.35,      // extra decay when P1 stops
+        brakeDamping: 2.4,
+        pllGain: 0.7,           // phase-lock assist (rad/s per rad error)
+        pllMaxRate: 0.6,
+        lockMs: 60,             // "PHASE LOCK"
+        inPhaseMs: 140,         // counts as in phase for a good bar
+        p1IdleSec: 2.6,
+        p2IdleSec: 4.5,
+        goodBarsNeeded: [2, 3, 4, 4],  // to go 0→1, 1→2, 2→3, 3→4
+        badBarsToDrop: 4,
+        badBarsToDropIdle: 2,
+        strikeLeadGood: 0.38,   // change ≤ 380 ms before the swing = perfect
+        strikeLeadZero: 0.80,   // ≥ 800 ms before = too early
+        graceAfter: 0.14,       // change ≤ 140 ms after the swing still counts (re-strike)
+        stringG: 4.0,           // gravity for sub-pendulums (U/s²)
+        wireLen: 0.34,          // main wire length in U
+        trailMax: 180
+      };
+
+      // 8 chords on a clock, F minor. Top = Fm (home).
+      const CHORDS = [
+        { name: 'Fm',  roman: 'i',   notes: [53, 56, 60],         root: 41 },
+        { name: 'A♭',  roman: 'III', notes: [56, 60, 63],         root: 44 },
+        { name: 'Cm',  roman: 'v',   notes: [55, 60, 63],         root: 48 },
+        { name: 'E♭',  roman: 'VII', notes: [55, 58, 63],         root: 51 },
+        { name: 'B♭m', roman: 'iv',  notes: [53, 58, 61],         root: 46 },
+        { name: 'D♭',  roman: 'VI',  notes: [53, 56, 61],         root: 49 },
+        { name: 'C',   roman: 'V',   notes: [55, 60, 64],         root: 48 },
+        { name: 'Fm9', roman: 'i9',  notes: [53, 56, 60, 63, 67], root: 41 }
+      ];
+      const NOTE_NAMES = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'G♭', 'G', 'A♭', 'A', 'B♭', 'B'];
+      const LAYER_NAMES = ['KICK', 'BASS', 'CHORDS', 'LEAD'];
+
+      // =========================================================================
+      // 1B. DARK / LIGHT PALETTES (Technisch Leisteen × Calder Museum White-Cube)
+      // =========================================================================
+      const THEMES = {
+        dark: {
+          bgHex: '#08090A',           bgRGB: [8, 9, 10],
+          borderHex: '#1E222B',       borderRGB: [30, 34, 43],
+          borderStrongHex: '#3A3F4B', borderStrongRGB: [58, 63, 75],
+          starFill: 'rgba(30, 34, 43, 0.22)',
+          textHex: '#F4F4F5',
+          mutedHex: '#71717A',        mutedRGB: [113, 113, 122],
+          p1Hex: '#F2E6CF',           p1RGB: [242, 230, 207],
+          p2Hex: '#A9BCD0',           p2RGB: [169, 188, 208],
+          p2Ghost: 'rgba(169, 188, 208, 0.45)',
+          calderRedHex: '#D4472B',    calderBlueHex: '#2155B8',
+          calderYellowHex: '#EAB838',
+          lockHex: '#EAB838',         lockRGB: [234, 184, 56],
+          pointerHex: '#EAB838',
+          sweetRing: 'rgba(234, 184, 56, 0.65)',
+          flashRGB: [244, 239, 228],
+          calder: {
+            red: [212, 71, 43],       // #D4472B Terracotta / Vermiljoen
+            blue: [33, 85, 184],      // #2155B8 Ultramarijn / Kobalt
+            yellow: [234, 184, 56],   // #EAB838 Cadmium Okergeel
+            contrast: [244, 239, 228],// #F4EFE4 Galerij Krijtwit op donker leisteen
+            wire: [184, 76, 52]       // #B84C34 Oxide-rode stalen stangen
+          }
+        },
+        light: {
+          bgHex: '#F5F2EB',           bgRGB: [245, 242, 235],
+          borderHex: '#D5D0C5',       borderRGB: [213, 208, 197],
+          borderStrongHex: '#9C9689', borderStrongRGB: [156, 150, 137],
+          starFill: 'rgba(213, 208, 197, 0.30)',
+          textHex: '#141518',
+          mutedHex: '#625F58',        mutedRGB: [98, 95, 88],
+          p1Hex: '#3B3127',           p1RGB: [59, 49, 39],
+          p2Hex: '#284566',           p2RGB: [40, 69, 102],
+          p2Ghost: 'rgba(40, 69, 102, 0.38)',
+          calderRedHex: '#C93E22',    calderBlueHex: '#1D4DA8',
+          calderYellowHex: '#D99B16',
+          lockHex: '#8C5B00',         lockRGB: [180, 118, 8],
+          pointerHex: '#C98A0E',
+          sweetRing: 'rgba(201, 138, 14, 0.72)',
+          flashRGB: [234, 184, 56],
+          calder: {
+            red: [201, 62, 34],       // #C93E22 Matte Galerie Vermiljoen
+            blue: [29, 77, 168],      // #1D4DA8 Matte Galerie Ultramarijn
+            yellow: [226, 168, 34],   // #E2A822 Matte Cadmium Okergeel
+            contrast: [24, 25, 28],   // #18191C Calder Mat Zwart op witte galeriemuur
+            wire: [158, 59, 37]       // #9E3B25 Oxide-rode stalen ophangstangen
+          }
+        }
+      };
+
+      const metaColorScheme = document.querySelector('meta[name="color-scheme"]');
+      const schemeMql = window.matchMedia
+        ? window.matchMedia('(prefers-color-scheme: dark)')
+        : { matches: true };
+
+      function getActiveScheme() {
+        const c = metaColorScheme ? metaColorScheme.content : 'light dark';
+        if (c === 'dark' || c === 'light') return c;
+        return schemeMql.matches ? 'dark' : 'light';
+      }
+
+      function getPalette() {
+        return THEMES[getActiveScheme()];
+      }
+
+      function toggleColorScheme() {
+        const current = getActiveScheme();
+        const target = current === 'dark' ? 'light' : 'dark';
+        const systemScheme = schemeMql.matches ? 'dark' : 'light';
+        if (target === systemScheme) {
+          try { localStorage.removeItem('color-scheme'); } catch (_) {}
+          if (metaColorScheme) metaColorScheme.content = 'light dark';
+        } else {
+          try { localStorage.setItem('color-scheme', target); } catch (_) {}
+          if (metaColorScheme) metaColorScheme.content = target;
+        }
+      }
+
+      window.addEventListener('storage', (e) => {
+        if (e.key === 'color-scheme' && metaColorScheme) {
+          metaColorScheme.content = (e.newValue === 'light' || e.newValue === 'dark')
+            ? e.newValue
+            : 'light dark';
+        }
+      });
+      if (typeof schemeMql.addEventListener === 'function') {
+        schemeMql.addEventListener('change', () => { state.theme = getActiveScheme(); });
+      }
+
+      // =========================================================================
+      // 2. HELPERS
+      // =========================================================================
+      const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+      const clamp01 = (v) => clamp(v, 0, 1);
+      const smoothstep = (a, b, v) => { const x = clamp01((v - a) / (b - a)); return x * x * (3 - 2 * x); };
+      const frac = (x) => x - Math.floor(x);
+      const wrapPi = (a) => a - 2 * Math.PI * Math.floor((a + Math.PI) / (2 * Math.PI));
+      const mtof = (m) => 440 * Math.pow(2, (m - 69) / 12);
+      const lerp = (a, b, k) => a + (b - a) * k;
+      const mix = (c1, c2, k) => [lerp(c1[0], c2[0], k), lerp(c1[1], c2[1], k), lerp(c1[2], c2[2], k)];
+      const rgba = (c, a = 1) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a})`;
+      const signStr = (v, d = 0) => `${v >= 0 ? '+' : '−'}${Math.abs(v).toFixed(d)}`;
+      const chordTones = (ch) => {
+        const seen = [];
+        for (const m of ch.notes) { const n = NOTE_NAMES[m % 12]; if (!seen.includes(n)) seen.push(n); }
+        return seen.join(' · ');
+      };
+
+      // =========================================================================
+      // 3. STATE (single source of truth)
+      // =========================================================================
+      const state = {
+        audioStarted: false,
+        padMode: 'AUTO',
+        connectedPads: 0,
+        routeLabel: '0 PADS // KBD',
+
+        input: { p1x: 0, p1brake: false, p2x: 0, p2y: 0, p2mag: 0 },
+        p1LastInput: -99,
+        p2LastInput: -99,
+
+        // Motor (main pendulum)
+        theta: 0.12, omega: 0, alpha: 0,
+        amp: 0, phaseP: 0, phaseB: 0, ghostK: 0,
+        hasSwing: false, errMs: 0, motion: 0,
+        pushEff: 1, pllActive: false,
+        turb: 0, detune: 0,
+        period: 0, lastCrossT: -99, crossArmed: false, prevTheta: 0.12,
+
+        // Voice (P2)
+        chordIdx: 0, chordChangeT: -99,
+        bright: 0.55, filterHz: 2200, sustain: 2.2,
+        pendingChange: null, lastMainStrikeT: -99,
+        lastEval: null, evals: [],
+        strikes: 0, chimes: 0,
+
+        // Collaboration
+        layers: 0, goodStreak: 0, badStreak: 0,
+        barLog: [], lastBarIdx: null,
+        acc: { frames: 0, amp: 0, err: 0, n: 0 },
+        q1Live: 0, q2: 0, syncQ: 0, syncMix: 0, waveMatchPct: 0,
+        finale: false, finaleMix: 0,
+        autoRecordedFinale: false,
+
+        // Visual pulses
+        kickPulse: 0, leadPulse: 0, strikePulse: 0, layerFlash: 0
+      };
+
+      const clock = { offset: 0, synced: false, barPos: 0 };
+
+      // Scope buffer (th = P1 swing, tp2 = P2 harmonic wave, tg = beat target)
+      const SCOPE_N = 360;
+      const scope = {
+        t: new Float64Array(SCOPE_N),
+        th: new Float32Array(SCOPE_N),
+        tp2: new Float32Array(SCOPE_N),
+        tg: new Float32Array(SCOPE_N),
+        head: 0,
+        count: 0
+      };
+
+      // =========================================================================
+      // 4. MOBILE DEFINITION (units: U = scale unit derived from min(w, h))
+      // =========================================================================
+      const NODES = [
+        { id: 'B1',     parent: null,     kind: 'beam',    aL: 0.32, aR: 0.26, owner: 1, layer: 0, calderKey: 'wire' },
+        { id: 'disc',   parent: 'B1',     at: -0.32, len: 0.13, kind: 'disc',  r: 0.052, owner: 1, layer: 0, voice: 'wood', tone: 0, calderKey: 'red' },
+        { id: 'B2R',    parent: 'B1',     at: 0.26,  len: 0.07, kind: 'beam',  aL: 0.10, aR: 0.14, owner: 2, layer: 0, calderKey: 'wire' },
+        { id: 'tri',    parent: 'B2R',    at: -0.10, len: 0.09, kind: 'tri',   r: 0.036, owner: 2, layer: 0, voice: 'bell', tone: 1, calderKey: 'blue' },
+        { id: 'ring',   parent: 'B2R',    at: 0.14,  len: 0.13, kind: 'ring',  r: 0.032, owner: 2, layer: 0, voice: 'bell', tone: 2, calderKey: 'yellow' },
+        // L1 KICK — heavy bob under the hub
+        { id: 'bob',    parent: 'B1',     at: 0.0,   len: 0.21, kind: 'bob',   r: 0.036, owner: 1, layer: 1, voice: null, calderKey: 'red' },
+        // L2 BASS — left sub-assembly
+        { id: 'B2L',    parent: 'B1',     at: -0.155, len: 0.10, kind: 'beam', aL: 0.075, aR: 0.07, owner: 1, layer: 2, calderKey: 'wire' },
+        { id: 'rect',   parent: 'B2L',    at: -0.075, len: 0.12, kind: 'rect', r: 0.03, owner: 1, layer: 2, voice: 'wood', tone: 1, calderKey: 'yellow' },
+        { id: 'dot',    parent: 'B2L',    at: 0.07,  len: 0.075, kind: 'disc', r: 0.021, owner: 1, layer: 2, voice: 'wood', tone: 2, calderKey: 'contrast' },
+        // L3 CHORDS — long plate on the voice arm
+        { id: 'plate',  parent: 'B2R',    at: 0.025, len: 0.19, kind: 'plate', r: 0.032, owner: 2, layer: 3, voice: 'bell', tone: 3, calderKey: 'red' },
+        // L4 LEAD — third tier sparks
+        { id: 'spark2', parent: 'ring',   at: 0,     len: 0.07, kind: 'square',  r: 0.013, owner: 2, layer: 4, voice: 'bell', tone: 4, calderKey: 'blue' },
+        { id: 'spark1', parent: 'disc',   at: 0,     len: 0.065, kind: 'diamond', r: 0.015, owner: 1, layer: 4, voice: 'bell', tone: 0, calderKey: 'yellow' },
+        { id: 'spark3', parent: 'tri',    at: 0,     len: 0.06, kind: 'square',  r: 0.011, owner: 2, layer: 4, voice: 'bell', tone: 5, calderKey: 'contrast' }
+      ];
+      const nodeById = {};
+      for (const n of NODES) {
+        nodeById[n.id] = n;
+        n.parentRef = n.parent ? nodeById[n.parent] : null;
+        n.phi = 0; n.dphi = 0; n.psi = 0; n.dpsi = 0;
+        n.vis = n.layer === 0 ? 1 : 0;
+        n.px = 0; n.py = 0; n.cx = 0; n.cy = 0; n.sx = 0; n.sy = 0; n.ax = 0; n.ay = 0;
+        n.restX = 0; n.prevX = 0; n.side = 0; n.armed = false; n.lastStrike = -99; n.flash = 0;
+        if (n.kind !== 'beam') {
+          n.trail = new Float32Array(TUNING.trailMax * 2);
+          n.trailHead = 0; n.trailCount = 0;
+        }
+      }
+      const hubTrail = { trail: new Float32Array(TUNING.trailMax * 2), trailHead: 0, trailCount: 0, vis: 1, owner: 1 };
+      const hub = { x: 0, y: 0 };
+
+      function layoutNodes(hx, hy, rest) {
+        for (const n of NODES) {
+          const phi = rest ? 0 : n.phi;
+          let ax, ay;
+          if (!n.parentRef) { ax = hx; ay = hy; }
+          else {
+            const p = n.parentRef;
+            if (p.kind === 'beam') {
+              const pa = rest ? 0 : p.psi;
+              ax = p.px + n.at * Math.cos(pa); ay = p.py + n.at * Math.sin(pa);
+            } else {
+              const pp = rest ? 0 : p.phi;
+              ax = p.cx + p.r * Math.sin(pp); ay = p.cy + p.r * Math.cos(pp);
+            }
+          }
+          n.ax = ax; n.ay = ay;
+          const len = n.len || 0;
+          const ex = ax + len * Math.sin(phi);
+          const ey = ay + len * Math.cos(phi);
+          if (n.kind === 'beam') { n.px = ex; n.py = ey; }
+          else { n.sx = ex; n.sy = ey; n.cx = ex + n.r * Math.sin(phi); n.cy = ey + n.r * Math.cos(phi); }
+          if (rest) n.restX = n.kind === 'beam' ? n.px : n.cx;
+        }
+      }
+      layoutNodes(0, 0, true);
+      for (const n of NODES) { n.prevX = n.restX; }
+
+      function pushTrail(obj, x, y) {
+        const i = obj.trailHead * 2;
+        obj.trail[i] = x; obj.trail[i + 1] = y;
+        obj.trailHead = (obj.trailHead + 1) % TUNING.trailMax;
+        if (obj.trailCount < TUNING.trailMax) obj.trailCount++;
+      }
+
+      // =========================================================================
+      // 5. DOM REFERENCES
+      // =========================================================================
+      const $ = (id) => document.getElementById(id);
+      const canvas = $('calderCanvas');
+      const ctx = canvas.getContext('2d');
+      const scopeCanvas = $('scopeCanvas');
+      const sctx = scopeCanvas.getContext('2d');
+      const dialCanvas = $('dialCanvas');
+      const dctx = dialCanvas.getContext('2d');
+      const matchScopeCanvas = $('matchScopeCanvas');
+      const mctx = matchScopeCanvas.getContext('2d');
+
+      const initOverlay = $('initOverlay');
+      const btnStartOverlay = $('btnStartOverlay');
+      const btnAudio = $('btnAudio');
+      const btnPadMode = $('btnPadMode');
+      const btnReset = $('btnReset');
+      const btnRec = $('btnRec');
+      const btnShowClip = $('btnShowClip');
+      const btnTheme = $('btnTheme');
+
+      const layerCells = Array.from(document.querySelectorAll('#layerStack .layer-cell'));
+      const layerBars = Array.from(document.querySelectorAll('#layerStack .lc-bar'));
+      const beatDots = Array.from(document.querySelectorAll('#beatDots span'));
+
+      // Phase meter static geometry
+      (() => {
+        const winPct = (TUNING.inPhaseMs / QUARTER_BAR_MS) * 50;
+        const lockPct = (TUNING.lockMs / QUARTER_BAR_MS) * 50;
+        $('pmWindow').style.left = `${50 - winPct}%`; $('pmWindow').style.width = `${winPct * 2}%`;
+        $('pmLock').style.left = `${50 - lockPct}%`; $('pmLock').style.width = `${lockPct * 2}%`;
+      })();
+
+      // Cached text setter (avoid layout thrash)
+      const textCache = new Map();
+      function setText(el, v) {
+        if (textCache.get(el) !== v) { textCache.set(el, v); el.textContent = v; }
+      }
+      function setClass(el, cls, on) {
+        if (el.classList.contains(cls) !== on) el.classList.toggle(cls, on);
+      }
+
+      // =========================================================================
+      // 6. AUDIO ENGINE (02_calder_mobile Deep Techno + Exuberant Sync Escalation)
+      // =========================================================================
+      let audio = null;
+      let audioStarting = false;
+      let recordAudioDest = null;
+
+      function nowA() {
+        if (typeof Tone.immediate === 'function') return Tone.immediate();
+        return Tone.context.currentTime;
+      }
+
+      function buildAudio() {
+        const limiter = new Tone.Limiter(-1.2).toDestination();
+
+        // Direct internal audio tap for clean MP4 recording
+        try {
+          const rawCtx = Tone.context.rawContext || Tone.context._context || Tone.getContext().rawContext;
+          if (rawCtx && typeof rawCtx.createMediaStreamDestination === 'function') {
+            recordAudioDest = rawCtx.createMediaStreamDestination();
+            Tone.connect(limiter, recordAudioDest);
+          }
+        } catch (e) {
+          console.warn('[calder] MediaStreamDestination fallback', e);
+        }
+
+        const comp = new Tone.Compressor({ threshold: -16, ratio: 3.2, attack: 0.008, release: 0.22 }).connect(limiter);
+
+        // Stereo Ping-Pong Dub Delay (from 02_calder_mobile + wide sync bloom)
+        const delay = new Tone.PingPongDelay({ delayTime: '8n.', feedback: 0.38, wet: 0.42 }).connect(comp);
+        const delayIn = new Tone.Filter({ type: 'lowpass', frequency: 2800, Q: 0.6 }).connect(delay);
+        const delayHP = new Tone.Filter({ type: 'highpass', frequency: 200 }).connect(delayIn);
+
+        // Groove bus: scales smoothly with mobile motion
+        const grooveBus = new Tone.Gain(0).connect(comp);
+        const grooveSend = new Tone.Gain(0).connect(delayHP);
+        const layerGain = [0, 1, 2, 3].map(() => new Tone.Gain(0).connect(grooveBus));
+        const stabSend = new Tone.Gain(0.62).connect(grooveSend);
+        const leadSend = new Tone.Gain(0.50).connect(grooveSend);
+        layerGain[2].connect(stabSend);
+        layerGain[3].connect(leadSend);
+
+        // ---- 1. PURE 43.65 HZ (F1) RESONANT SUB-TONE & WARM DRONE (02_calder_mobile) ----
+        const resonantGain = new Tone.Gain(0.0).connect(comp);
+        const resonant43 = new Tone.Oscillator(43.65, 'sine').connect(resonantGain);
+        resonant43.start();
+
+        const droneGain = new Tone.Gain(0).connect(comp);
+        const droneFilter = new Tone.Filter({ type: 'lowpass', frequency: 540, Q: 0.8 }).connect(droneGain);
+        const droneLfo = new Tone.LFO({ frequency: 0.08, min: 340, max: 860 }).connect(droneFilter.frequency);
+        droneLfo.start();
+        const d1 = new Tone.Oscillator(mtof(41), 'triangle').connect(droneFilter);
+        const d2 = new Tone.Oscillator(mtof(48), 'triangle').connect(droneFilter);
+        const d3 = new Tone.Oscillator(mtof(53), 'sine').connect(droneFilter);
+        d1.volume.value = -11; d2.volume.value = -15; d3.volume.value = -16;
+        d2.detune.value = 5; d3.detune.value = -5;
+        d1.start(); d2.start(); d3.start();
+        droneGain.gain.rampTo(0.42, 2.2);
+
+        // ---- 2. SUB-HARMONIC DEEP TECHNO PULSE (02_calder_mobile 43.65 Hz throb) ----
+        const subPulse = new Tone.MembraneSynth({
+          pitchDecay: 0.06, octaves: 3.2, oscillator: { type: 'sine' },
+          envelope: { attack: 0.005, decay: 0.36, sustain: 0.02, release: 0.2 }
+        }).connect(grooveBus);
+        subPulse.volume.value = -6;
+
+        // ---- 3. WARM CYCLING MINOR TRIADS (02_calder_mobile triangle + StereoWidener + -24dB LPF) ----
+        const triadFilter = new Tone.Filter({
+          type: 'lowpass', frequency: 1150, rolloff: -24, Q: 2.2
+        }).connect(comp);
+        triadFilter.connect(delayHP);
+        const widener = new Tone.StereoWidener(0.52).connect(triadFilter);
+
+        const chime = new Tone.PolySynth(Tone.Synth, {
+          oscillator: { type: 'triangle' },
+          envelope: { attack: 0.035, decay: 0.65, sustain: 0.35, release: 1.2 }
+        }).connect(widener);
+        chime.maxPolyphony = 24;
+        chime.volume.value = -9;
+
+        // Soft harmonic bell accent on top of warm triad when crossing midline
+        const tinklePan = new Tone.Panner(0).connect(triadFilter);
+        const tinkle = new Tone.PolySynth(Tone.FMSynth, {
+          harmonicity: 3.0, modulationIndex: 2.0,
+          oscillator: { type: 'sine' }, modulation: { type: 'triangle' },
+          envelope: { attack: 0.003, decay: 0.85, sustain: 0, release: 0.75 },
+          modulationEnvelope: { attack: 0.002, decay: 0.16, sustain: 0, release: 0.18 }
+        }).connect(tinklePan);
+        tinkle.maxPolyphony = 20;
+        tinkle.volume.value = -17;
+
+        // ---- 4. RESONANT WOODEN CLICKS (02_calder_mobile 760 Hz Q=5.5 stereo FM wood) ----
+        const woodPan = new Tone.Panner(0).connect(comp);
+        woodPan.connect(delayHP);
+        const woodFilter = new Tone.Filter({ type: 'bandpass', frequency: 760, Q: 5.5 }).connect(woodPan);
+        const wood = new Tone.FMSynth({
+          harmonicity: 2.7, modulationIndex: 4.5,
+          oscillator: { type: 'sine' }, modulation: { type: 'triangle' },
+          envelope: { attack: 0.001, decay: 0.065, sustain: 0, release: 0.04 },
+          modulationEnvelope: { attack: 0.001, decay: 0.03, sustain: 0, release: 0.02 }
+        }).connect(woodFilter);
+        wood.volume.value = -7;
+
+        // ---- L1 KICK + OFFBEAT TECHNO HATS & SHAKER ----
+        const kickDist = new Tone.Distortion({ distortion: 0.24, wet: 0.38 }).connect(layerGain[0]);
+        const kick = new Tone.MembraneSynth({
+          pitchDecay: 0.05, octaves: 5.8, oscillator: { type: 'sine' },
+          envelope: { attack: 0.001, decay: 0.36, sustain: 0.01, release: 0.12 }
+        }).connect(kickDist);
+        kick.volume.value = -2;
+        const clickHP = new Tone.Filter({ type: 'highpass', frequency: 1700 }).connect(layerGain[0]);
+        const kickClick = new Tone.NoiseSynth({ noise: { type: 'white' }, envelope: { attack: 0.001, decay: 0.016, sustain: 0, release: 0.01 } }).connect(clickHP);
+        kickClick.volume.value = -16;
+        const hatHP = new Tone.Filter({ type: 'highpass', frequency: 6800 }).connect(layerGain[0]);
+        const hat = new Tone.NoiseSynth({ noise: { type: 'white' }, envelope: { attack: 0.001, decay: 0.055, sustain: 0, release: 0.025 } }).connect(hatHP);
+        hat.volume.value = -17;
+
+        // ---- L2 DEEP ROLLING TECHNO BASS ----
+        const bass = new Tone.MonoSynth({
+          oscillator: { type: 'fatsawtooth', count: 2, spread: 14 },
+          filter: { Q: 3.2, type: 'lowpass', rolloff: -24 },
+          envelope: { attack: 0.004, decay: 0.22, sustain: 0.22, release: 0.09 },
+          filterEnvelope: { attack: 0.002, decay: 0.18, sustain: 0.08, release: 0.1, baseFrequency: 150, octaves: 3.4 }
+        }).connect(layerGain[1]);
+        bass.volume.value = -9;
+
+        // ---- L3 EXUBERANT WIDE DUB CHORD STABS + WARM PAD + BACKBEAT CLAP ----
+        const stabFilter = new Tone.Filter({ type: 'lowpass', frequency: 1500, rolloff: -24, Q: 1.8 }).connect(layerGain[2]);
+        const stab = new Tone.PolySynth(Tone.Synth, {
+          oscillator: { type: 'fatsawtooth', count: 3, spread: 28 },
+          envelope: { attack: 0.005, decay: 0.28, sustain: 0.08, release: 0.32 }
+        }).connect(stabFilter);
+        stab.maxPolyphony = 18;
+        stab.volume.value = -13;
+
+        const pad = new Tone.PolySynth(Tone.Synth, {
+          oscillator: { type: 'triangle' },
+          envelope: { attack: 0.35, decay: 0.6, sustain: 0.65, release: 1.5 }
+        }).connect(layerGain[2]);
+        pad.maxPolyphony = 16;
+        pad.volume.value = -17;
+
+        const clapBP = new Tone.Filter({ type: 'bandpass', frequency: 1450, Q: 1.5 }).connect(layerGain[2]);
+        clapBP.connect(stabSend);
+        const clap = new Tone.NoiseSynth({
+          noise: { type: 'pink' },
+          envelope: { attack: 0.002, decay: 0.11, sustain: 0, release: 0.06 }
+        }).connect(clapBP);
+        clap.volume.value = -13;
+
+        // ---- L4 EUPHORIC ARPEGGIO LEAD + FULL SYNC CLIMAX SHIMMER ----
+        const leadFilter = new Tone.Filter({ type: 'lowpass', frequency: 3800, Q: 1.2 }).connect(layerGain[3]);
+        const lead = new Tone.MonoSynth({
+          oscillator: { type: 'fatsawtooth', count: 2, spread: 20 },
+          filter: { Q: 2.4, type: 'lowpass', rolloff: -12 },
+          envelope: { attack: 0.002, decay: 0.18, sustain: 0.04, release: 0.14 },
+          filterEnvelope: { attack: 0.001, decay: 0.15, sustain: 0.15, release: 0.12, baseFrequency: 780, octaves: 3.0 }
+        }).connect(leadFilter);
+        lead.volume.value = -14;
+
+        const finaleGain = new Tone.Gain(0).connect(comp);
+        finaleGain.connect(delayHP);
+        const shimmer = new Tone.PolySynth(Tone.Synth, {
+          oscillator: { type: 'fatsawtooth', count: 3, spread: 30 },
+          envelope: { attack: 0.45, decay: 0.5, sustain: 0.75, release: 2.2 }
+        });
+        const shimmerLPF = new Tone.Filter({ type: 'lowpass', frequency: 3200, rolloff: -12 }).connect(finaleGain);
+        shimmer.connect(shimmerLPF);
+        shimmer.maxPolyphony = 16;
+        shimmer.volume.value = -13;
+
+        // ---- Turbulence noise (when swinging against beat) ----
+        const noiseGain = new Tone.Gain(0).connect(comp);
+        const noiseFilter = new Tone.Filter({ type: 'bandpass', frequency: 1100, Q: 0.8 }).connect(noiseGain);
+        const noise = new Tone.Noise('pink').connect(noiseFilter);
+        noise.volume.value = -10;
+        noise.start();
+
+        // ---- 128 BPM Deep Techno + Exuberant Sync Sequencer ----
+        const BASS_PAT = [0, 0, 1, 0.65, 0, 0.45, 1, 0.65, 0, 0, 1, 0.7, 0, 0.55, 1, 0.85];
+        const LEAD_PAT = [1, 0, 1, 1, 0, 1, 1, 1, 1, 0, 1, 1, 1, 1, 0, 1];
+        let arpIdx = 0;
+        const on = (i) => state.layers > i || audioState.layerLevel[i] > 0.02;
+
+        Tone.Transport.bpm.value = BPM;
+        const seq = new Tone.Sequence((time, step) => {
+          const ch = CHORDS[state.chordIdx];
+          const syncBoost = state.syncQ;
+
+          // Base 02_calder_mobile Hypnotic Pulse & Cycling Warm Triads (active whenever swinging)
+          if (state.motion > 0.12) {
+            if (step % 4 === 0) {
+              const bend = state.finale ? 0 : clamp(state.errMs / 1800, -0.12, 0.12);
+              const subHz = Math.max(30, mtof(ch.root) * (1 + bend));
+              subPulse.triggerAttackRelease(subHz, '8n', time, 0.55 + syncBoost * 0.25);
+
+              // Warm deep-techno minor triad pulse from 02_calder_mobile
+              const triadFreqs = ch.notes.map((m) => mtof(m));
+              chime.triggerAttackRelease(triadFreqs, syncBoost > 0.5 ? '4n' : '8n', time, 0.28 + syncBoost * 0.28);
+            }
+            // Offbeat stereo wooden equilibrium tick from 02_calder_mobile
+            if (step % 2 === 1) {
+              const pan = clamp(Math.sin(step * 0.9) * 0.7, -0.85, 0.85);
+              woodPan.pan.setValueAtTime(pan, time);
+              const wFreq = 620 + (step % 4) * 90 + syncBoost * 180;
+              wood.triggerAttackRelease(wFreq, '32n', time, 0.22 + syncBoost * 0.22);
+            }
+          }
+
+          // L1: Club Kick + Offbeat Open Hat + Sync Shaker
+          if (on(0)) {
+            if (step % 4 === 0) {
+              kick.triggerAttackRelease(mtof(41), '8n', time, 0.98);
+              kickClick.triggerAttackRelease('64n', time, 0.6);
+              Tone.Draw.schedule(() => { state.kickPulse = 1; }, time);
+            }
+            if (step % 4 === 2) {
+              hat.triggerAttackRelease('16n', time, 0.82);
+            } else if (syncBoost > 0.45 && step % 2 === 1) {
+              hat.triggerAttackRelease('64n', time, 0.34);
+            }
+          }
+
+          // L2: Rolling Deep Techno Saw Bass
+          if (on(1) && BASS_PAT[step]) {
+            const oct = (step === 15 || (syncBoost > 0.65 && step === 7)) ? 12 : 0;
+            bass.triggerAttackRelease(mtof(ch.root + oct), '16n', time, BASS_PAT[step]);
+          }
+
+          // L3: Exuberant Dub Chord Stabs + Warm Pad + Backbeat Clap
+          if (on(2)) {
+            const extraStab = (syncBoost > 0.55 || state.finale) && (step === 6 || step === 14);
+            if (step === 3 || step === 10 || extraStab) {
+              const voicings = ch.notes.map((m) => mtof(m + (extraStab ? 12 : 0)));
+              stab.triggerAttackRelease(voicings, '16n', time, step === 3 ? 0.85 : 0.68);
+            }
+            if (step === 0) {
+              pad.triggerAttackRelease(ch.notes.map((m) => mtof(m)), BAR * 0.95, time, 0.52);
+            }
+            if (step === 4 || step === 12) {
+              clap.triggerAttackRelease('16n', time, 0.65 + syncBoost * 0.25);
+            }
+          }
+
+          // L4: Euphoric Octave-Jumping Arpeggio Lead + Finale Shimmer
+          if (on(3) && LEAD_PAT[step]) {
+            const tones = ch.notes.concat(ch.notes.map((m) => m + 12));
+            const len = tones.length;
+            const k = arpIdx % (len * 2 - 2);
+            const idx = k < len ? k : len * 2 - 2 - k;
+            arpIdx++;
+            const highJump = (state.finale && step % 4 === 2) ? 24 : 12;
+            lead.triggerAttackRelease(mtof(tones[idx] + highJump), '16n', time, 0.72 + syncBoost * 0.22);
+            Tone.Draw.schedule(() => { state.leadPulse = 1; }, time);
+          }
+
+          if ((step === 0 || step === 8) && state.finale) {
+            shimmer.triggerAttackRelease(ch.notes.map((m) => mtof(m + 12)), BAR * 0.5, time, 0.45);
+          }
+        }, [...Array(16).keys()], '16n');
+        seq.start(0);
+
+        return {
+          comp, delay, grooveBus, grooveSend, layerGain,
+          resonantGain, droneGain, d1, d2, d3,
+          subPulse, triadFilter, widener,
+          chime, chimeFilter: triadFilter, tinkle, tinklePan, wood, woodPan, woodFilter,
+          bass, stab, stabFilter, pad, clap, lead, leadFilter, shimmer, finaleGain, noiseGain
+        };
+      }
+
+      const audioState = {
+        layerLevel: [0, 0, 0, 0],
+        lastParamT: 0, lastSustain: -1, lastDetune: 999, lastRoot: -1, lastFinale: null
+      };
+
+      async function initAudio() {
+        if (state.audioStarted || audioStarting) return;
+        if (typeof Tone === 'undefined') { $('initError').classList.add('visible'); return; }
+        audioStarting = true;
+        try {
+          await Tone.start();
+          if (Tone.context.state !== 'running') return;
+          try { Tone.context.lookAhead = 0.05; } catch (e) { /* older builds */ }
+          audio = buildAudio();
+          Tone.Transport.start('+0.05');
+          state.audioStarted = true;
+          initOverlay.classList.add('hidden');
+          btnAudio.textContent = 'AUDIO: 128 BPM LIVE';
+          btnAudio.classList.add('is-active');
+        } catch (err) {
+          console.error('[calder] audio init failed', err);
+        } finally {
+          audioStarting = false;
+        }
+      }
+
+      // Celebratory chord bloom whenever a new Sync Layer unlocks
+      function triggerLayerCelebration(newLayer) {
+        if (!audio) return;
+        const ch = CHORDS[state.chordIdx];
+        const t0 = nowA() + 0.01;
+        const octShift = newLayer >= 4 ? 12 : 0;
+        ch.notes.forEach((m, i) => {
+          audio.chime.triggerAttackRelease(mtof(m + octShift), 1.4, t0 + i * 0.045, 0.72);
+          audio.tinkle.triggerAttackRelease(mtof(m + 12 + octShift), 1.2, t0 + i * 0.05, 0.65);
+        });
+      }
+
+      // ---- Live strikes (warm 02_calder_mobile minor triad + subtle resonant wood/bell) ----
+      function strikeChord(vel) {
+        state.strikes++;
+        state.strikePulse = 1;
+        if (!audio) return;
+        const ch = CHORDS[state.chordIdx];
+        const t0 = nowA() + 0.004;
+        const boost = 1 + state.syncQ * 0.3;
+        ch.notes.forEach((m, i) => {
+          audio.chime.triggerAttackRelease(mtof(m), Math.min(2.2, state.sustain * 0.75), t0 + i * 0.018, clamp01(vel * boost * (1 - i * 0.06)));
+        });
+        // Subtle top harmonic shimmer note on midline crossing
+        audio.tinkle.triggerAttackRelease(mtof(ch.notes[0] + 12), 0.9, t0 + 0.02, clamp01(vel * 0.55));
+      }
+
+      function strikeWeight(n, speed) {
+        state.chimes++;
+        if (!audio) return;
+        const ch = CHORDS[state.chordIdx];
+        const t0 = nowA() + 0.004;
+        const vel = clamp(0.28 + speed * 0.9, 0.22, 0.88);
+        const pan = clamp(n.cx * 1.6, -0.85, 0.85);
+        if (n.voice === 'bell') {
+          const len = ch.notes.length;
+          const m = ch.notes[n.tone % len] + 12 + (n.tone >= len ? 12 : 0);
+          audio.tinklePan.pan.setValueAtTime(pan, t0);
+          audio.tinkle.triggerAttackRelease(mtof(m), Math.max(0.4, state.sustain * 0.55), t0, vel * 0.85);
+        } else if (n.voice === 'wood') {
+          // Authentic 02_calder_mobile resonant wooden click pitch range (520–880 Hz)
+          const woodFreqs = [520, 660, 740, 880];
+          const wf = woodFreqs[n.tone % woodFreqs.length];
+          audio.woodPan.pan.setValueAtTime(pan, t0);
+          audio.wood.triggerAttackRelease(wf, '32n', t0, vel);
+        }
+      }
+
+      // =========================================================================
+      // 6B. 15-SECOND MP4 VIDEO + AUDIO RECORDER & WEBRTC QR SHARING
+      // =========================================================================
+      const REC_DURATION_SEC = 15;
+      const posterCanvas = document.createElement('canvas');
+      posterCanvas.width = 960;
+      posterCanvas.height = 960;
+      const pctx = posterCanvas.getContext('2d');
+
+      const recorder = {
+        active: false,
+        mediaRecorder: null,
+        chunks: [],
+        startTime: 0,
+        mime: 'video/mp4',
+        ext: 'mp4',
+        lastBlob: null,
+        lastUrl: null,
+        hostPeer: null,
+        hostPeerId: null
+      };
+
+      function pickSupportedMime() {
+        if (typeof MediaRecorder === 'undefined') return { mime: '', ext: 'mp4' };
+        const candidates = [
+          { mime: 'video/mp4;codecs=avc1.42E01E,mp4a.40.2', ext: 'mp4' },
+          { mime: 'video/mp4;codecs=avc1,mp4a.40.2', ext: 'mp4' },
+          { mime: 'video/mp4', ext: 'mp4' },
+          { mime: 'video/webm;codecs=vp9,opus', ext: 'webm' },
+          { mime: 'video/webm;codecs=vp8,opus', ext: 'webm' },
+          { mime: 'video/webm', ext: 'webm' }
+        ];
+        for (const c of candidates) {
+          if (MediaRecorder.isTypeSupported(c.mime)) return c;
+        }
+        return { mime: '', ext: 'webm' };
+      }
+
+      function renderPosterFrame() {
+        if (!recorder.active) return;
+        const pal = getPalette();
+        const W = posterCanvas.width;
+        const H = posterCanvas.height;
+        pctx.fillStyle = pal.bgHex;
+        pctx.fillRect(0, 0, W, H);
+
+        pctx.strokeStyle = state.finale ? pal.calderRedHex : pal.borderHex;
+        pctx.lineWidth = 2;
+        pctx.strokeRect(24, 24, W - 48, H - 48);
+
+        const sw = canvas.width;
+        const sh = canvas.height;
+        if (sw > 4 && sh > 4) {
+          const scale = Math.min((W - 72) / sw, (H - 140) / sh);
+          const dw = sw * scale;
+          const dh = sh * scale;
+          pctx.drawImage(canvas, (W - dw) / 2, 36 + (H - 140 - dh) / 2, dw, dh);
+        }
+
+        // Bottom technical telemetry stamp with Calder pigment theme
+        pctx.strokeStyle = pal.borderHex;
+        pctx.lineWidth = 1;
+        pctx.beginPath();
+        pctx.moveTo(24, H - 76);
+        pctx.lineTo(W - 24, H - 76);
+        pctx.stroke();
+
+        pctx.fillStyle = state.finale ? pal.lockHex : pal.textHex;
+        pctx.font = '700 17px "Inter", sans-serif';
+        pctx.textBaseline = 'middle';
+        pctx.fillText('LEVEL 03 — SYNC // 02 CALDER MOBILE v2', 44, H - 50);
+
+        const ch = CHORDS[state.chordIdx];
+        pctx.fillStyle = pal.mutedHex;
+        pctx.font = '600 14px "JetBrains Mono", monospace';
+        pctx.textAlign = 'right';
+        pctx.fillText(`CHORD ${ch.name} // ${state.layers}/4 LAGEN`, W - 44, H - 50);
+        pctx.textAlign = 'left';
+      }
+
+      function ensureHostPeer() {
+        if (recorder.hostPeer || typeof Peer === 'undefined') return;
+        try {
+          const peer = new Peer();
+          recorder.hostPeer = peer;
+          peer.on('open', (id) => {
+            recorder.hostPeerId = id;
+            if ($('clipModal').classList.contains('visible')) refreshQrCode();
+          });
+          peer.on('connection', (conn) => {
+            conn.on('data', async (msg) => {
+              if (msg && msg.type === 'REQUEST_CLIP' && recorder.lastBlob) {
+                const buf = await recorder.lastBlob.arrayBuffer();
+                conn.send({
+                  type: 'META',
+                  mime: recorder.mime || 'video/mp4',
+                  ext: recorder.ext,
+                  size: buf.byteLength
+                });
+                const CHUNK = 64 * 1024;
+                for (let off = 0; off < buf.byteLength; off += CHUNK) {
+                  conn.send({ type: 'CHUNK', data: buf.slice(off, off + CHUNK) });
+                }
+                conn.send({ type: 'EOF' });
+              }
+            });
+          });
+        } catch (e) {
+          console.warn('[calder] PeerJS unavailable', e);
+        }
+      }
+
+      function refreshQrCode() {
+        const box = $('qrContainer');
+        const txt = $('qrStatusText');
+        box.innerHTML = '';
+
+        const isWebHosted = window.location.protocol === 'https:' || window.location.protocol === 'http:';
+        if (!isWebHosted) {
+          txt.textContent = 'LOKAAL BESTAND (FILE://). ZET OP GITHUB PAGES VOOR DIRECTE MOBIELE QR-OVERDRACHT.';
+          if (typeof QRCode !== 'undefined') {
+            new QRCode(box, {
+              text: 'https://maxdoesborgh.github.io/sync-02-calder-mobile/',
+              width: 146,
+              height: 146,
+              colorDark: '#08090A',
+              colorLight: '#FFFFFF'
+            });
+          }
+          return;
+        }
+
+        if (!recorder.hostPeerId) {
+          txt.textContent = 'QR-KANAAL WORDT GEOPEND…';
+          ensureHostPeer();
+          return;
+        }
+
+        const shareUrl = `${window.location.origin}${window.location.pathname}?clip=${encodeURIComponent(recorder.hostPeerId)}`;
+        if (typeof QRCode !== 'undefined') {
+          new QRCode(box, {
+            text: shareUrl,
+            width: 146,
+            height: 146,
+            colorDark: '#08090A',
+            colorLight: '#FFFFFF'
+          });
+        }
+        txt.textContent = 'SCAN MET TELEFOON VOOR DIRECTE P2P DOWNLOAD (HOUD DIT VENSTER OPEN TIJDENS SCANNEN).';
+      }
+
+      function openClipModal() {
+        if (!recorder.lastBlob) return;
+        const vid = $('clipPreviewVideo');
+        vid.src = recorder.lastUrl;
+        vid.play().catch(() => {});
+
+        const dl = $('btnDownloadClip');
+        const fileName = `calder-mobile-notn.${recorder.ext}`;
+        dl.href = recorder.lastUrl;
+        dl.download = fileName;
+        dl.textContent = `DOWNLOAD .${recorder.ext.toUpperCase()}`;
+
+        const shareBtn = $('btnShareClip');
+        const fileObj = new File([recorder.lastBlob], fileName, { type: recorder.mime || 'video/mp4' });
+        if (navigator.canShare && navigator.canShare({ files: [fileObj] })) {
+          shareBtn.style.display = 'inline-flex';
+          shareBtn.onclick = async () => {
+            try {
+              await navigator.share({ title: 'Level 03 — Calder Mobile v2', files: [fileObj] });
+            } catch (_) {}
+          };
+        }
+
+        $('clipModal').classList.add('visible');
+        refreshQrCode();
+      }
+
+      async function startRecording(autoOpenModal = true) {
+        if (!state.audioStarted) await initAudio();
+        if (recorder.active || typeof MediaRecorder === 'undefined') return;
+
+        ensureHostPeer();
+        renderPosterFrame();
+
+        const videoStream = posterCanvas.captureStream(30);
+        const tracks = [...videoStream.getVideoTracks()];
+        if (recordAudioDest && recordAudioDest.stream) {
+          tracks.push(...recordAudioDest.stream.getAudioTracks());
+        }
+        const combined = new MediaStream(tracks);
+        const chosen = pickSupportedMime();
+        recorder.mime = chosen.mime || 'video/webm';
+        recorder.ext = chosen.ext;
+        recorder.chunks = [];
+
+        const mr = chosen.mime
+          ? new MediaRecorder(combined, { mimeType: chosen.mime, videoBitsPerSecond: 2200000 })
+          : new MediaRecorder(combined);
+
+        mr.ondataavailable = (e) => {
+          if (e.data && e.data.size > 0) recorder.chunks.push(e.data);
+        };
+        mr.onstop = () => {
+          recorder.active = false;
+          btnRec.classList.remove('is-recording');
+          btnRec.textContent = '● REC 15S';
+
+          if (!recorder.chunks.length) return;
+          if (recorder.lastUrl) URL.revokeObjectURL(recorder.lastUrl);
+          recorder.lastBlob = new Blob(recorder.chunks, { type: mr.mimeType || recorder.mime });
+          recorder.lastUrl = URL.createObjectURL(recorder.lastBlob);
+          btnShowClip.style.display = 'inline-flex';
+          if (autoOpenModal) openClipModal();
+        };
+
+        recorder.mediaRecorder = mr;
+        recorder.active = true;
+        recorder.startTime = performance.now() / 1000;
+        btnRec.classList.add('is-recording');
+        mr.start(250);
+      }
+
+      function stopRecording() {
+        if (recorder.active && recorder.mediaRecorder && recorder.mediaRecorder.state !== 'inactive') {
+          recorder.mediaRecorder.stop();
+        }
+      }
+
+      // =========================================================================
+      // 7. INPUT (GAMEPAD API + KEYBOARD FALLBACK)
+      // =========================================================================
+      const keysDown = new Set();
+      window.addEventListener('keydown', (e) => {
+        const code = e.code;
+        if (code === 'Escape' && $('clipModal').classList.contains('visible')) {
+          $('clipModal').classList.remove('visible');
+          $('clipPreviewVideo').pause();
+          return;
+        }
+        if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(code)) e.preventDefault();
+        if (!state.audioStarted && (code === 'Enter' || code === 'Space' || code.startsWith('Key') || code.startsWith('Arrow'))) initAudio();
+        keysDown.add(code);
+      });
+      window.addEventListener('keyup', (e) => keysDown.delete(e.code));
+      window.addEventListener('blur', () => keysDown.clear());
+
+      function stick(x, y, dz = 0.16) {
+        x = x || 0; y = y || 0;
+        const m = Math.hypot(x, y);
+        if (m < dz) return { x: 0, y: 0, m: 0 };
+        const mm = Math.min(1, (m - dz) / (1 - dz));
+        return { x: (x / m) * mm, y: (y / m) * mm, m: mm };
+      }
+
+      function pollInput(t) {
+        const k = (c) => keysDown.has(c);
+        // Keyboard P1
+        let p1x = (k('KeyD') ? 1 : 0) - (k('KeyA') ? 1 : 0);
+        let p1brake = k('KeyS');
+        // Keyboard P2 (8 directions)
+        let kx = ((k('ArrowRight') || k('KeyL')) ? 1 : 0) - ((k('ArrowLeft') || k('KeyJ')) ? 1 : 0);
+        let ky = ((k('ArrowDown') || k('KeyK')) ? 1 : 0) - ((k('ArrowUp') || k('KeyI')) ? 1 : 0);
+        let p2 = { x: 0, y: 0, m: 0 };
+        if (kx || ky) { const m = Math.hypot(kx, ky); p2 = { x: kx / m, y: ky / m, m: 1 }; }
+
+        // Gamepads
+        const raw = navigator.getGamepads ? navigator.getGamepads() : [];
+        const pads = [];
+        for (let i = 0; i < raw.length; i++) { if (raw[i] && raw[i].connected) pads.push(raw[i]); }
+        state.connectedPads = pads.length;
+        const mode = state.padMode === 'AUTO' ? (pads.length >= 2 ? 'DUAL' : 'SPLIT') : state.padMode;
+
+        if (pads.length === 0) {
+          state.routeLabel = '0 PADS // KBD';
+        } else {
+          state.routeLabel = mode === 'DUAL'
+            ? `${pads.length} PADS [P0=P1 · P1=P2]`
+            : '1 PAD [L=P1 · R=P2]';
+          const a = pads[0];
+          const L = stick(a.axes[0], a.axes[1]);
+          if (Math.abs(L.x) > Math.abs(p1x)) p1x = L.x;
+          if (L.y > 0.7 && Math.abs(L.x) < 0.45) { p1brake = true; p1x = 0; }
+
+          let S = { x: 0, y: 0, m: 0 };
+          if (mode === 'SPLIT') {
+            S = stick(a.axes[2], a.axes[3]);
+          } else if (pads[1]) {
+            const b = pads[1];
+            const bl = stick(b.axes[0], b.axes[1]);
+            const br = stick(b.axes[2], b.axes[3]);
+            S = bl.m >= br.m ? bl : br;
+          }
+          if (S.m > p2.m) p2 = S;
+        }
+
+        state.input.p1x = clamp(p1x, -1, 1);
+        state.input.p1brake = p1brake;
+        state.input.p2x = p2.x; state.input.p2y = p2.y; state.input.p2mag = p2.m;
+        if (Math.abs(state.input.p1x) > 0.2 || p1brake) state.p1LastInput = t;
+        if (p2.m > 0.25) state.p2LastInput = t;
+      }
+
+      // =========================================================================
+      // 8. CLOCK (aligned to what you HEAR, smoothed against rAF jitter)
+      // =========================================================================
+      function updateClock(t) {
+        if (state.audioStarted && Tone.Transport.state === 'started') {
+          let audioSecs = null;
+          try {
+            const raw = Tone.context.rawContext || {};
+            const lat = Math.min(0.15, raw.outputLatency || 0);
+            if (typeof Tone.Transport.getSecondsAtTime === 'function') {
+              audioSecs = Tone.Transport.getSecondsAtTime(Tone.context.currentTime);
+            } else {
+              audioSecs = Tone.Transport.seconds - (Tone.context.lookAhead || 0);
+            }
+            audioSecs -= lat;
+          } catch (e) { audioSecs = null; }
+          if (audioSecs !== null && isFinite(audioSecs)) {
+            const target = audioSecs - t;
+            if (!clock.synced || Math.abs(target - clock.offset) > 0.25) { clock.offset = target; clock.synced = true; }
+            else clock.offset += (target - clock.offset) * 0.03;
+          }
+        }
+        clock.barPos = (t + clock.offset) / BAR;
+      }
+
+      // =========================================================================
+      // 9. MOTOR — main pendulum, phase vs beat, PLL assist
+      // =========================================================================
+      function updateMotor(dt, t) {
+        const push = state.input.p1x;
+        const idle = t - state.p1LastInput > TUNING.p1IdleSec;
+        const SUB = 4;
+        const h = dt / SUB;
+        for (let i = 0; i < SUB; i++) {
+          const v = state.omega / OMEGA0;
+          const A2 = state.theta * state.theta + v * v;
+          const c = TUNING.baseDamping + TUNING.satDamping * A2
+            + (idle ? TUNING.idleDamping : 0)
+            + (state.input.p1brake ? TUNING.brakeDamping : 0);
+          const F = TUNING.pushGain * push * state.pushEff;
+          const acc = -OMEGA0 * OMEGA0 * state.theta - c * state.omega + F;
+          state.omega += acc * h;
+          state.theta += state.omega * h;
+          state.alpha = acc;
+        }
+        if (Math.abs(state.theta) > 0.75) { state.theta = Math.sign(state.theta) * 0.75; state.omega *= 0.3; }
+
+        // Phase of the swing vs phase of the beat.
+        const v = state.omega / OMEGA0;
+        state.amp = Math.hypot(state.theta, v);
+        state.phaseP = Math.atan2(state.theta, v);
+        state.phaseB = 2 * Math.PI * frac(clock.barPos);
+        const d = wrapPi(state.phaseP - state.phaseB);
+        const kHalf = Math.round(d / Math.PI);
+        const dh = d - kHalf * Math.PI;
+        state.ghostK = kHalf;
+        state.hasSwing = state.amp > 0.06;
+        state.errMs = state.hasSwing ? (-dh / (2 * Math.PI)) * BAR_MS : 0;
+
+        // PLL assist: only while P1 is actually pumping
+        state.pllActive = !idle && state.amp > 0.08;
+        if (state.pllActive) {
+          const rate = clamp(-TUNING.pllGain * dh, -TUNING.pllMaxRate, TUNING.pllMaxRate);
+          const np = state.phaseP + rate * dt;
+          state.theta = state.amp * Math.sin(np);
+          state.omega = OMEGA0 * state.amp * Math.cos(np);
+        }
+
+        const absErr = Math.abs(state.errMs);
+        state.pushEff = state.hasSwing ? 1 - 0.45 * clamp01((absErr - TUNING.inPhaseMs) / 250) : 1;
+        state.motion = smoothstep(0.03, 0.2, state.amp);
+
+        // Turbulence: out of phase, or pushing against the swing
+        const against = (Math.abs(push) > 0.3 && push * state.omega < -0.05) ? Math.abs(push) : 0;
+        const phaseMess = state.hasSwing ? clamp01((absErr - 90) / 300) * smoothstep(0.06, 0.25, state.amp) : 0;
+        const target = clamp01(phaseMess + against * 0.5);
+        const rate = target > state.turb ? 3 : 1.2;
+        state.turb += (target - state.turb) * (1 - Math.exp(-dt * rate));
+
+        const dmag = (clamp01((absErr - 60) / 380) * 34 + state.turb * 22) * state.motion;
+        state.detune = state.finale ? 0 : Math.round(dmag * (state.errMs >= 0 ? 1 : -1));
+
+        // Main mid-line crossing → strike the chosen chord
+        if (Math.abs(state.theta) > 0.02) state.crossArmed = true;
+        const crossed = (state.prevTheta < 0) !== (state.theta < 0);
+        if (crossed && state.crossArmed && Math.abs(state.omega) > 0.06) {
+          state.crossArmed = false;
+          onMainCrossing(t);
+        }
+        state.prevTheta = state.theta;
+      }
+
+      function onMainCrossing(t) {
+        if (state.lastCrossT > 0 && t - state.lastCrossT < BAR) state.period = (t - state.lastCrossT) * 2;
+        state.lastCrossT = t;
+        state.lastMainStrikeT = t;
+        const vel = 0.35 + 0.55 * clamp01(state.amp / 0.4);
+        strikeChord(vel);
+        if (state.pendingChange) {
+          const lead = t - state.pendingChange.t;
+          const goodLead = 0.46;
+          const zeroLead = 0.95;
+          const score = lead <= goodLead ? 1 : clamp01(1 - (lead - goodLead) / (zeroLead - goodLead));
+          recordEval(t, score, -lead * 1000);
+          state.pendingChange = null;
+        } else if (state.input.p2mag > 0.45) {
+          // Holding/aiming the joystick actively into a star arrow on the swing keeps P2 locked
+          recordEval(t, 0.80, 0);
+        }
+      }
+
+      // =========================================================================
+      // 10. VOICE — chord clock, brightness, sustain, change timing
+      // =========================================================================
+      function updateVoice(dt, t) {
+        const { p2x, p2y, p2mag } = state.input;
+        if (p2mag > 0.4) {
+          let a = Math.atan2(p2x, -p2y);
+          if (a < 0) a += 2 * Math.PI;
+          const segF = a / (Math.PI / 4);
+          const seg = Math.round(segF) % 8;
+          const off = Math.abs(segF - Math.round(segF));
+          if (seg !== state.chordIdx && off < 0.38) changeChord(seg, t);
+        }
+        if (p2mag > 0.2) {
+          const target = clamp01((p2mag - 0.2) / 0.75);
+          state.bright += (target - state.bright) * (1 - Math.exp(-dt * 10));
+        } else {
+          state.bright += (0.4 - state.bright) * (1 - Math.exp(-dt * 0.25));
+        }
+        const b = state.finale ? Math.max(state.bright, 0.85) : state.bright;
+        state.filterHz = 450 + b * b * 5600;
+        state.sustain = 0.5 + b * 3.0;
+
+        const lastEvalAge = state.lastEval ? t - state.lastEval.t : 99;
+        if (lastEvalAge > 2 * BAR) state.q2 = Math.max(0, state.q2 - 0.12 * dt);
+      }
+
+      function changeChord(seg, t) {
+        state.chordIdx = seg;
+        state.chordChangeT = t;
+        if (t - state.lastMainStrikeT < TUNING.graceAfter && state.motion > 0.2) {
+          strikeChord(0.55);
+          recordEval(t, 0.85, (t - state.lastMainStrikeT) * 1000);
+          state.pendingChange = null;
+        } else {
+          state.pendingChange = { t };
+        }
+      }
+
+      function recordEval(t, score, ms) {
+        const e = { t, score, ms };
+        state.lastEval = e;
+        state.evals.push(e);
+        if (state.evals.length > 16) state.evals.shift();
+        state.q2 = state.q2 * 0.4 + score * 0.6;
+      }
+
+      // =========================================================================
+      // 11. MOBILE PHYSICS — sub-pendulums, windgong crossings, trails
+      // =========================================================================
+      function updateMobile(dt, t) {
+        const Lw = TUNING.wireLen;
+        const th = state.theta, om = state.omega, al = state.alpha;
+        const axHub = Lw * (al * Math.cos(th) - om * om * Math.sin(th));
+        hub.x = Lw * Math.sin(th);
+        hub.y = Lw * (Math.cos(th) - 1);
+        const G = TUNING.stringG;
+        const turb = state.turb;
+        const SUB = 2;
+        const h = dt / SUB;
+
+        for (let s = 0; s < SUB; s++) {
+          for (const n of NODES) {
+            if (n.len) {
+              const acc = -(G / n.len) * Math.sin(n.phi) - (axHub / n.len) * Math.cos(n.phi) - 0.9 * n.dphi;
+              n.dphi += acc * h + (Math.random() * 2 - 1) * turb * 9 * h;
+              n.phi = clamp(n.phi + n.dphi * h, -1.1, 1.1);
+            }
+            if (n.kind === 'beam') {
+              const target = n.parentRef ? 0.45 * n.phi : 0.2 * th;
+              const acc = -28 * (n.psi - target) - 2.4 * n.dpsi;
+              n.dpsi += acc * h + (Math.random() * 2 - 1) * turb * 7 * h;
+              n.psi = clamp(n.psi + n.dpsi * h, -0.6, 0.6);
+            }
+          }
+        }
+
+        layoutNodes(hub.x, hub.y, false);
+
+        for (const n of NODES) {
+          const want = state.layers >= n.layer ? 1 : 0;
+          n.vis += (want - n.vis) * (1 - Math.exp(-dt * 2.2));
+          if (n.flash > 0) n.flash = Math.max(0, n.flash - dt * 3);
+          if (n.kind === 'beam') continue;
+
+          const rel = n.cx - n.restX;
+          if (Math.abs(rel) > 0.008) n.armed = true;
+          const side = rel >= 0 ? 1 : -1;
+          if (n.side !== 0 && side !== n.side && n.armed) {
+            const vx = Math.abs(n.cx - n.prevX) / Math.max(dt, 1e-3);
+            if (n.voice && vx > 0.03 && n.vis > 0.5 && t - n.lastStrike > 0.18 && state.audioStarted) {
+              strikeWeight(n, vx);
+              n.lastStrike = t;
+              n.flash = 1;
+            }
+            n.armed = false;
+          }
+          n.side = side;
+          n.prevX = n.cx;
+          pushTrail(n, n.cx, n.cy);
+        }
+        pushTrail(hubTrail, hub.x, hub.y);
+      }
+
+      // =========================================================================
+      // 12. COLLABORATION — bar evaluation, layers, finale
+      // =========================================================================
+      function updateCollab(dt, t) {
+        const acc = state.acc;
+        acc.frames++;
+        acc.amp += state.amp;
+        if (state.hasSwing) { acc.err += Math.abs(state.errMs); acc.n++; }
+
+        const barIdx = Math.floor(clock.barPos);
+        if (state.lastBarIdx === null) state.lastBarIdx = barIdx;
+        if (barIdx !== state.lastBarIdx) {
+          if (state.audioStarted && clock.synced) evaluateBar(t);
+          state.lastBarIdx = barIdx;
+          state.acc = { frames: 0, amp: 0, err: 0, n: 0 };
+        }
+
+        const p1Active = t - state.p1LastInput < TUNING.p1IdleSec;
+        const q1 = state.hasSwing
+          ? (1 - clamp01((Math.abs(state.errMs) - TUNING.lockMs) / 300)) * smoothstep(0.06, 0.2, state.amp) * (p1Active ? 1 : 0.5)
+          : 0;
+        state.q1Live = q1;
+        const p2Active = t - state.p2LastInput < TUNING.p2IdleSec;
+        const q2 = Math.max(state.q2, state.input.p2mag > 0.45 ? 0.72 : 0) * (p2Active ? 1 : 0.35);
+        state.syncQ += (q1 * q2 - state.syncQ) * (1 - Math.exp(-dt * 2.2));
+        const rawMatch = (q1 > 0.12 && p2Active) ? Math.sqrt(clamp01(q1 * q2)) * 100 : (q1 * 35);
+        state.waveMatchPct += (rawMatch - state.waveMatchPct) * (1 - Math.exp(-dt * 4));
+        state.finaleMix += ((state.finale ? 1 : 0) - state.finaleMix) * (1 - Math.exp(-dt * 1.5));
+        state.syncMix = Math.max(state.finaleMix, smoothstep(0.45, 0.85, state.syncQ));
+
+        state.kickPulse = Math.max(0, state.kickPulse - dt * 5);
+        state.leadPulse = Math.max(0, state.leadPulse - dt * 7);
+        state.strikePulse = Math.max(0, state.strikePulse - dt * 2.5);
+        state.layerFlash = Math.max(0, state.layerFlash - dt * 1.2);
+
+        // Auto-record 15s souvenir clip the first time FULL SYNC is reached
+        if (state.finale && !state.autoRecordedFinale && !recorder.active && !recorder.lastBlob) {
+          state.autoRecordedFinale = true;
+          startRecording(false);
+        }
+
+        if (recorder.active) {
+          const elapsed = t - recorder.startTime;
+          const remain = Math.max(0, Math.ceil(REC_DURATION_SEC - elapsed));
+          setText(btnRec, `■ STOP (${remain}S)`);
+          if (elapsed >= REC_DURATION_SEC) stopRecording();
+        }
+      }
+
+      function evaluateBar(t) {
+        const acc = state.acc;
+        const p1Active = t - state.p1LastInput < TUNING.p1IdleSec;
+        const p2Active = t - state.p2LastInput < TUNING.p2IdleSec;
+        const meanAmp = acc.amp / Math.max(1, acc.frames);
+        const meanErr = acc.n > acc.frames * 0.5 ? acc.err / acc.n : 999;
+        const p1Ok = p1Active && meanAmp > 0.1 && meanErr < TUNING.inPhaseMs;
+
+        const recent = state.evals.filter((e) => t - e.t < 2 * BAR + 0.25);
+        const p2Score = recent.length ? recent.reduce((s, e) => s + e.score, 0) / recent.length : 0;
+        const p2Ok = p2Active && recent.length > 0 && p2Score >= 0.6;
+
+        const good = p1Ok && p2Ok;
+        state.barLog.push(good ? 'good' : p1Ok ? 'p1only' : p2Ok ? 'p2only' : 'bad');
+        if (state.barLog.length > 12) state.barLog.shift();
+        state.lastBarInfo = { p1Ok, p2Ok, p1Active, p2Active, meanErr, p2Score, recent: recent.length };
+
+        if (good) {
+          state.badStreak = 0;
+          state.goodStreak++;
+          if (state.layers < 4 && state.goodStreak >= TUNING.goodBarsNeeded[state.layers]) {
+            state.layers++;
+            state.goodStreak = 0;
+            state.layerFlash = 1;
+            triggerLayerCelebration(state.layers);
+          }
+        } else {
+          state.goodStreak = Math.max(0, state.goodStreak - 1);
+          state.badStreak++;
+          const limit = (!p1Active || !p2Active) ? TUNING.badBarsToDropIdle : TUNING.badBarsToDrop;
+          if (state.badStreak >= limit && state.layers > 0) {
+            state.layers--;
+            state.badStreak = 0;
+          }
+        }
+        state.finale = state.layers === 4;
+      }
+
+      // =========================================================================
+      // 13. AUDIO PARAMETER SYNC (throttled to ~15 Hz)
+      // =========================================================================
+      function syncAudio(dt, t) {
+        if (!audio) return;
+        for (let i = 0; i < 4; i++) {
+          const tgt = state.layers > i ? 1 : 0;
+          audioState.layerLevel[i] += (tgt - audioState.layerLevel[i]) * (1 - Math.exp(-dt * 1.2));
+        }
+        if (t - audioState.lastParamT < 0.066) return;
+        audioState.lastParamT = t;
+
+        const groove = smoothstep(0.03, 0.18, state.amp);
+        audio.grooveBus.gain.rampTo(groove, 0.12);
+        audio.grooveSend.gain.rampTo(groove, 0.12);
+        for (let i = 0; i < 4; i++) audio.layerGain[i].gain.rampTo(audioState.layerLevel[i], 0.1);
+
+        // Exuberant filter, stereo width & 43.65 Hz sub-resonance bloom as sync rises
+        const exuberance = clamp01(state.syncQ * 0.65 + (state.layers / 4) * 0.55);
+        audio.chimeFilter.frequency.rampTo(clamp(state.filterHz + exuberance * 1400, 420, 6800), 0.08);
+        audio.stabFilter.frequency.rampTo(850 + state.bright * 1600 + exuberance * 2200, 0.1);
+        audio.widener.width.rampTo(clamp(0.38 + exuberance * 0.54, 0.2, 0.95), 0.12);
+        audio.leadFilter.frequency.rampTo(1400 + state.bright * 2800 + exuberance * 1800, 0.1);
+        audio.bass.filterEnvelope.baseFrequency = 130 + state.bright * 240 + exuberance * 220;
+
+        // 02_calder_mobile pure 43.65 Hz resonant sub-harmonic tone swells with sync
+        const resTarget = state.syncQ > 0.25 ? Math.min(0.40, (state.syncQ - 0.20) * 0.52) : 0.0;
+        audio.resonantGain.gain.rampTo(resTarget * groove, 0.2);
+        audio.delay.wet.rampTo(0.28 + exuberance * 0.34, 0.18);
+
+        if (Math.abs(state.sustain - audioState.lastSustain) > 0.12) {
+          audioState.lastSustain = state.sustain;
+          audio.chime.set({ envelope: { decay: state.sustain, release: state.sustain * 0.8 } });
+        }
+        if (Math.abs(state.detune - audioState.lastDetune) >= 2) {
+          audioState.lastDetune = state.detune;
+          const d = state.detune;
+          audio.chime.set({ detune: d });
+          audio.tinkle.set({ detune: d * 1.3 });
+          audio.stab.set({ detune: d });
+          audio.pad.set({ detune: d * 0.7 });
+          audio.lead.detune.rampTo(d, 0.05);
+          audio.bass.detune.rampTo(d * 0.3, 0.05);
+        }
+
+        const root = CHORDS[state.chordIdx].root;
+        if (root !== audioState.lastRoot) {
+          audioState.lastRoot = root;
+          audio.d1.frequency.rampTo(mtof(root), 1.4);
+          audio.d2.frequency.rampTo(mtof(root + 7), 1.4);
+          audio.d3.frequency.rampTo(mtof(root + 12), 1.4);
+        }
+
+        audio.noiseGain.gain.rampTo(state.turb * 0.09 * state.motion, 0.1);
+        audio.finaleGain.gain.rampTo(state.finale ? 1 : 0, 0.8);
+        if (audioState.lastFinale !== state.finale) {
+          audioState.lastFinale = state.finale;
+          audio.delay.feedback.rampTo(state.finale ? 0.55 : 0.4, 1.5);
+        }
+      }
+
+      // =========================================================================
+      // 14. CANVAS — CALDER MOBILE (Original 1px-hairline dark aesthetic)
+      // =========================================================================
+      function sizeCanvas(cv, c2d) {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const r = cv.getBoundingClientRect();
+        const W = Math.max(1, Math.floor(r.width * dpr));
+        const H = Math.max(1, Math.floor(r.height * dpr));
+        if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+        c2d.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      function resizeAll() {
+        sizeCanvas(canvas, ctx);
+        sizeCanvas(scopeCanvas, sctx);
+        sizeCanvas(dialCanvas, dctx);
+        sizeCanvas(matchScopeCanvas, mctx);
+      }
+      window.addEventListener('resize', resizeAll);
+      if (typeof ResizeObserver !== 'undefined') {
+        const ro = new ResizeObserver(resizeAll);
+        ro.observe(canvas.parentElement); ro.observe(scopeCanvas); ro.observe(dialCanvas); ro.observe(matchScopeCanvas);
+      }
+      resizeAll();
+
+      function calderBloomFactor() {
+        return clamp01(Math.max(state.syncMix, (state.layers / 4) * 0.72 + state.syncQ * 0.45));
+      }
+
+      function ownerRGB(owner, pal) {
+        const base = owner === 1 ? pal.p1RGB : pal.p2RGB;
+        const target = owner === 1 ? pal.calder.red : pal.calder.blue;
+        return mix(base, target, calderBloomFactor());
+      }
+
+      function nodeRGB(n, pal) {
+        const base = n.owner === 1 ? pal.p1RGB : pal.p2RGB;
+        const target = (n.calderKey && pal.calder[n.calderKey]) || (n.owner === 1 ? pal.calder.red : pal.calder.blue);
+        return mix(base, target, calderBloomFactor());
+      }
+
+      function drawTrail(obj, U, cx, hubY, len, width, rgb, alphaMax) {
+        const n = Math.min(obj.trailCount, len);
+        if (n < 3) return;
+        const BANDS = 14;
+        const per = Math.max(1, Math.ceil(n / BANDS));
+        const MAX = TUNING.trailMax;
+        ctx.lineWidth = width;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.strokeStyle = rgba(rgb, 1);
+        for (let b = 0; b < BANDS; b++) {
+          const start = b * per;
+          if (start >= n - 1) break;
+          const end = Math.min(n - 1, start + per);
+          const a = Math.pow(1 - b / BANDS, 1.6) * alphaMax * obj.vis;
+          if (a < 0.01) continue;
+          ctx.globalAlpha = a;
+          ctx.beginPath();
+          for (let i = start; i <= end; i++) {
+            const idx = ((obj.trailHead - 1 - i) % MAX + MAX) % MAX;
+            const x = cx + obj.trail[idx * 2] * U;
+            const y = hubY + obj.trail[idx * 2 + 1] * U;
+            if (i === start) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+        ctx.lineCap = 'butt';
+      }
+
+      function renderStage() {
+        const w = canvas.clientWidth;
+        const h = canvas.clientHeight;
+        ctx.clearRect(0, 0, w, h);
+        if (w < 10 || h < 10) return;
+
+        const pal = getPalette();
+        const U = Math.min(w / 1.25, h * 1.04);
+        const lw = Math.max(1, U / 650);
+        const cx = w / 2;
+        const hubY = h * 0.34;
+        const anchorY = hubY - TUNING.wireLen * U;
+        const X = (x) => cx + x * U;
+        const Y = (y) => hubY + y * U;
+        const sm = calderBloomFactor();
+        const fin = state.finaleMix;
+        // Suspension rods warm from technical grey into Calder's oxide-terracotta steel rods
+        const struct = mix(pal.mutedRGB, pal.calder.wire, Math.max(fin * 0.9, sm * 0.65));
+        const c1 = ownerRGB(1, pal);
+        const c2 = ownerRGB(2, pal);
+
+        // Calibration grid
+        ctx.lineWidth = 1;
+        ctx.strokeStyle = rgba(pal.borderRGB);
+        ctx.setLineDash([4, 6]);
+        ctx.beginPath();
+        ctx.moveTo(24, Math.floor(hubY) + 0.5); ctx.lineTo(w - 24, Math.floor(hubY) + 0.5);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        for (const a of [-0.4, -0.2, 0.2, 0.4]) {
+          const x = Math.floor(X(TUNING.wireLen * Math.sin(a))) + 0.5;
+          ctx.beginPath(); ctx.moveTo(x, hubY - 6); ctx.lineTo(x, hubY + 6); ctx.stroke();
+        }
+
+        const plumbRGB = mix(mix(pal.borderRGB, pal.p2RGB, state.strikePulse), pal.calder.yellow, Math.max(fin * 0.65, sm * state.strikePulse));
+        ctx.strokeStyle = rgba(plumbRGB);
+        ctx.lineWidth = 1 + state.strikePulse * lw;
+        ctx.beginPath();
+        ctx.moveTo(Math.floor(cx) + 0.5, Math.max(0, anchorY - 20));
+        ctx.lineTo(Math.floor(cx) + 0.5, h - 8);
+        ctx.stroke();
+
+        ctx.fillStyle = rgba(struct);
+        ctx.fillRect(Math.floor(cx - 10), Math.floor(anchorY) - 1, 20, 2);
+        ctx.strokeStyle = rgba(pal.borderRGB);
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(Math.floor(cx) + 0.5, 0); ctx.lineTo(Math.floor(cx) + 0.5, anchorY); ctx.stroke();
+
+        for (const n of NODES) {
+          if (n.kind === 'beam' || !n.voice || n.vis < 0.05) continue;
+          const x = Math.floor(X(n.restX)) + 0.5;
+          const yc = Y(n.cy);
+          const rgb = mix(pal.borderRGB, nodeRGB(n, pal), n.flash);
+          ctx.strokeStyle = rgba(rgb, n.vis);
+          ctx.lineWidth = 1;
+          ctx.setLineDash([2, 4]);
+          ctx.beginPath(); ctx.moveTo(x, yc - 0.06 * U); ctx.lineTo(x, yc + 0.06 * U); ctx.stroke();
+          ctx.setLineDash([]);
+        }
+
+        // Ghost metronome
+        if (state.audioStarted) {
+          const Ag = Math.max(state.amp, 0.22);
+          const thG = clamp(Ag * Math.sin(state.phaseB + state.ghostK * Math.PI), -0.6, 0.6);
+          const gx = X(TUNING.wireLen * Math.sin(thG));
+          const gy = Y(TUNING.wireLen * (Math.cos(thG) - 1));
+          const locked = state.hasSwing && Math.abs(state.errMs) < TUNING.lockMs;
+          ctx.strokeStyle = rgba(locked ? pal.lockRGB : pal.mutedRGB, locked ? 0.78 : 0.48);
+          ctx.lineWidth = 1;
+          ctx.setLineDash([3, 5]);
+          ctx.beginPath(); ctx.moveTo(cx, anchorY); ctx.lineTo(gx, gy); ctx.stroke();
+          ctx.setLineDash([]);
+          const gs = Math.max(8, 0.02 * U);
+          ctx.strokeRect(Math.floor(gx - gs / 2) + 0.5, Math.floor(gy - gs / 2) + 0.5, gs, gs);
+        }
+
+        // Multi-pigment Calder kinetic trails (each weight trails its own Calder pigment!)
+        const trailLen = Math.round(lerp(50 + state.layers * 15, TUNING.trailMax, fin));
+        const trailW = lw * lerp(1 + state.layers * 0.35, 3.2, fin);
+        const trailA = lerp(0.45, 0.82, Math.max(sm, fin));
+        drawTrail(hubTrail, U, cx, hubY, trailLen, trailW, mix(c1, pal.calder.yellow, fin * 0.5), trailA * 0.7);
+        for (const n of NODES) {
+          if (n.kind === 'beam' || n.vis < 0.02) continue;
+          drawTrail(n, U, cx, hubY, trailLen, trailW, nodeRGB(n, pal), trailA);
+        }
+
+        // Main wire
+        const hx = X(hub.x), hy = Y(hub.y);
+        ctx.strokeStyle = rgba(struct);
+        ctx.lineWidth = lw;
+        ctx.beginPath(); ctx.moveTo(cx, anchorY); ctx.lineTo(hx, hy); ctx.stroke();
+
+        // Strings, beams, weights (progressively filling with solid matte Calder gouache as sync builds)
+        const fillReveal = smoothstep(0.10, 0.75, sm);
+        for (const n of NODES) {
+          if (n.vis < 0.01) continue;
+          const a = clamp01(n.vis);
+          const col = nodeRGB(n, pal);
+          const flashCol = mix(col, pal.flashRGB, n.flash * 0.75);
+          if (n.len) {
+            const ex = n.kind === 'beam' ? n.px : n.sx;
+            const ey = n.kind === 'beam' ? n.py : n.sy;
+            ctx.strokeStyle = rgba(struct, a);
+            ctx.lineWidth = lw;
+            ctx.beginPath(); ctx.moveTo(X(n.ax), Y(n.ay)); ctx.lineTo(X(ex), Y(ey)); ctx.stroke();
+          }
+          if (n.kind === 'beam') {
+            const cs = Math.cos(n.psi), sn = Math.sin(n.psi);
+            const k = 0.3 + 0.7 * a;
+            const beamCol = mix(n.owner === 1 ? c1 : c2, pal.calder.wire, sm * 0.75);
+            ctx.strokeStyle = rgba(beamCol, a);
+            ctx.lineWidth = lw * 1.6;
+            ctx.beginPath();
+            ctx.moveTo(X(n.px - n.aL * k * cs), Y(n.py - n.aL * k * sn));
+            ctx.lineTo(X(n.px + n.aR * k * cs), Y(n.py + n.aR * k * sn));
+            ctx.stroke();
+            ctx.fillStyle = rgba(beamCol, a);
+            const ps = Math.max(4, 0.008 * U);
+            ctx.fillRect(X(n.px) - ps / 2, Y(n.py) - ps / 2, ps, ps);
+            continue;
+          }
+          drawWeight(n, X(n.cx), Y(n.cy), n.r * U * (0.4 + 0.6 * a), flashCol, a, lw * (1 + n.flash), fillReveal, pal);
+        }
+
+        // Hub: 8-point directional arrow star (P2) + push vector (P1)
+        const R = 0.058 * U;
+        for (let i = 0; i < 8; i++) {
+          const ang = (i * Math.PI) / 4;
+          const dx = Math.sin(ang);
+          const dy = -Math.cos(ang);
+          const sel = i === state.chordIdx;
+          const rIn = R * 0.32;
+          const rOut = sel ? R * 1.12 : R * 0.88;
+          ctx.strokeStyle = sel ? rgba(c2) : rgba(pal.borderRGB);
+          ctx.lineWidth = sel ? lw * 2.4 : lw;
+          ctx.beginPath();
+          ctx.moveTo(hx + dx * rIn, hy + dy * rIn);
+          ctx.lineTo(hx + dx * rOut, hy + dy * rOut);
+          ctx.stroke();
+
+          // Arrowhead tip on hub star ray
+          const headLen = sel ? 0.013 * U : 0.008 * U;
+          const px = -dy, py = dx;
+          ctx.fillStyle = sel ? rgba(c2) : rgba(pal.borderRGB);
+          ctx.beginPath();
+          ctx.moveTo(hx + dx * (rOut + headLen * 0.5), hy + dy * (rOut + headLen * 0.5));
+          ctx.lineTo(hx + dx * (rOut - headLen * 0.6) + px * headLen * 0.48, hy + dy * (rOut - headLen * 0.6) + py * headLen * 0.48);
+          ctx.lineTo(hx + dx * (rOut - headLen * 0.6) - px * headLen * 0.48, hy + dy * (rOut - headLen * 0.6) - py * headLen * 0.48);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.fillStyle = rgba(c1);
+        const hs = Math.max(8, 0.015 * U);
+        ctx.fillRect(hx - hs / 2, hy - hs / 2, hs, hs);
+
+        const push = state.input.p1x;
+        if (Math.abs(push) > 0.05) {
+          const dir = Math.sign(push);
+          const L0 = R + 0.012 * U;
+          const L1 = L0 + Math.abs(push) * 0.06 * U;
+          ctx.strokeStyle = rgba(c1);
+          ctx.lineWidth = lw * 1.5;
+          ctx.beginPath(); ctx.moveTo(hx + dir * L0, hy); ctx.lineTo(hx + dir * L1, hy); ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(hx + dir * (L1 + 0.012 * U), hy);
+          ctx.lineTo(hx + dir * L1, hy - 0.008 * U);
+          ctx.lineTo(hx + dir * L1, hy + 0.008 * U);
+          ctx.closePath(); ctx.fillStyle = rgba(c1); ctx.fill();
+        }
+
+        // Chord label next to hub
+        const fs = Math.max(11, Math.round(0.022 * U));
+        ctx.font = `600 ${fs}px "JetBrains Mono", ui-monospace, Menlo, monospace`;
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = rgba(c2);
+        const ch = CHORDS[state.chordIdx];
+        ctx.fillText(`${ch.name}`, hx + R + 0.02 * U, hy - R * 0.9);
+        ctx.font = `400 ${Math.max(10, Math.round(fs * 0.62))}px "JetBrains Mono", ui-monospace, Menlo, monospace`;
+        ctx.fillStyle = rgba(pal.mutedRGB);
+        ctx.fillText(ch.roman, hx + R + 0.02 * U, hy - R * 0.9 + fs * 0.95);
+
+        // Tilt arc readout on the anchor
+        ctx.strokeStyle = rgba(mix(pal.mutedRGB, pal.lockRGB, sm));
+        ctx.lineWidth = 1;
+        const ar = 0.07 * U;
+        const a0 = Math.PI / 2 - state.theta;
+        ctx.beginPath(); ctx.arc(cx, anchorY, ar, Math.min(a0, Math.PI / 2), Math.max(a0, Math.PI / 2)); ctx.stroke();
+
+        // Layer-up flash ring in warm Calder pigment
+        if (state.layerFlash > 0) {
+          const ringColors = [pal.calder.red, pal.calder.red, pal.calder.blue, pal.calder.yellow, pal.calder.contrast];
+          const rCol = ringColors[state.layers] || pal.calder.yellow;
+          ctx.strokeStyle = rgba(rCol, state.layerFlash * 0.85);
+          ctx.lineWidth = lw * 1.4;
+          ctx.beginPath(); ctx.arc(hx, hy, R + (1 - state.layerFlash) * 0.35 * U, 0, Math.PI * 2); ctx.stroke();
+        }
+      }
+
+      function drawWeight(n, x, y, r, rgb, a, lwx, fillReveal = 0, pal = THEMES.dark) {
+        ctx.lineWidth = lwx;
+        ctx.strokeStyle = rgba(rgb, a);
+        ctx.fillStyle = rgba(rgb, a);
+        const matteFill = rgba(mix(pal.bgRGB, rgb, fillReveal), a);
+        const ang = n.phi;
+        switch (n.kind) {
+          case 'disc':
+            ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2);
+            ctx.fillStyle = matteFill; ctx.fill(); ctx.stroke();
+            if (fillReveal < 0.85) {
+              ctx.beginPath(); ctx.arc(x, y, r * 0.18, 0, Math.PI * 2);
+              ctx.fillStyle = rgba(rgb, a * (1 - fillReveal * 0.8)); ctx.fill();
+            }
+            break;
+          case 'bob': {
+            const rr = r * (1 + 0.28 * state.kickPulse);
+            ctx.beginPath(); ctx.arc(x, y, rr, 0, Math.PI * 2); ctx.fill();
+            break;
+          }
+          case 'ring':
+            ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2);
+            ctx.fillStyle = matteFill; ctx.fill(); ctx.stroke();
+            ctx.beginPath(); ctx.arc(x, y, r * 0.52, 0, Math.PI * 2);
+            ctx.fillStyle = rgba(pal.bgRGB, 1); ctx.fill(); ctx.stroke();
+            break;
+          case 'tri': {
+            ctx.save(); ctx.translate(x, y); ctx.rotate(-ang);
+            ctx.beginPath(); ctx.moveTo(0, -r); ctx.lineTo(-r * 0.95, r * 0.8); ctx.lineTo(r * 0.95, r * 0.8); ctx.closePath();
+            ctx.fillStyle = matteFill; ctx.fill(); ctx.stroke();
+            ctx.restore();
+            break;
+          }
+          case 'rect': {
+            ctx.save(); ctx.translate(x, y); ctx.rotate(-ang);
+            ctx.fillRect(-r * 1.1, -r * 0.4, r * 2.2, r * 0.8);
+            ctx.restore();
+            break;
+          }
+          case 'plate': {
+            ctx.save(); ctx.translate(x, y); ctx.rotate(-ang);
+            ctx.beginPath(); ctx.arc(0, -r * 0.3, r * 1.15, 0, Math.PI); ctx.closePath(); ctx.fill();
+            ctx.restore();
+            break;
+          }
+          case 'square': {
+            const s = r * (1 + 0.6 * state.leadPulse);
+            ctx.fillRect(x - s, y - s, s * 2, s * 2);
+            break;
+          }
+          case 'diamond': {
+            const s = r * (1 + 0.6 * state.leadPulse);
+            ctx.beginPath(); ctx.moveTo(x, y - s); ctx.lineTo(x + s, y); ctx.lineTo(x, y + s); ctx.lineTo(x - s, y); ctx.closePath(); ctx.fill();
+            break;
+          }
+          default:
+            ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.stroke();
+        }
+      }
+
+      // =========================================================================
+      // 15. MINI CANVASES — P1 Scope, Center Dual-Wave Match Scope & P2 8-Arrow Star
+      // =========================================================================
+      function pushScope(t) {
+        const Ag = Math.max(state.amp, 0.22);
+        const targetWave = state.audioStarted ? Ag * Math.sin(state.phaseB + state.ghostK * Math.PI) : 0;
+        const p2Active = t - state.p2LastInput < TUNING.p2IdleSec;
+        const p2Lock = clamp01(Math.max(state.q2, state.input.p2mag > 0.45 ? 0.75 : 0) * (p2Active ? 1 : 0.15));
+
+        // P2 wave converges in phase & amplitude onto P1's swing as both players lock in!
+        const phaseOffset = (1 - p2Lock) * 1.45;
+        const p2Amp = p2Active ? lerp(0.14, Ag, 0.35 + 0.65 * p2Lock) : 0.05;
+        const p2Wave = state.audioStarted
+          ? lerp(p2Amp * Math.sin(state.phaseB + state.ghostK * Math.PI + phaseOffset), state.theta, clamp01(state.syncQ * 1.25))
+          : 0;
+
+        scope.t[scope.head] = t;
+        scope.th[scope.head] = state.theta;
+        scope.tp2[scope.head] = p2Wave;
+        scope.tg[scope.head] = targetWave;
+        scope.head = (scope.head + 1) % SCOPE_N;
+        if (scope.count < SCOPE_N) scope.count++;
+      }
+
+      function drawScopeGrid(c2d, W, H, win, pal) {
+        const mid = Math.floor(H / 2) + 0.5;
+        const beatPos = clock.barPos * 4;
+        for (let b = Math.floor(beatPos); b > beatPos - 9; b--) {
+          const ago = (beatPos - b) * BEAT;
+          const x = Math.floor(W - (ago / win) * W) + 0.5;
+          const isBar = ((b % 4) + 4) % 4 === 0;
+          const isCross = ((b % 2) + 2) % 2 === 0;
+          c2d.strokeStyle = isBar ? pal.borderStrongHex : pal.borderHex;
+          c2d.lineWidth = 1;
+          c2d.beginPath(); c2d.moveTo(x, 0); c2d.lineTo(x, H); c2d.stroke();
+          if (isCross) { c2d.fillStyle = pal.borderStrongHex; c2d.fillRect(x - 1, mid - 2, 3, 4); }
+        }
+        c2d.strokeStyle = pal.borderHex;
+        c2d.beginPath(); c2d.moveTo(0, mid); c2d.lineTo(W, mid); c2d.stroke();
+      }
+
+      function drawScopeTrace(c2d, arr, t, W, mid, yk, win, style, dash, width) {
+        c2d.strokeStyle = style; c2d.lineWidth = width; c2d.setLineDash(dash);
+        c2d.beginPath();
+        let first = true;
+        for (let i = 0; i < scope.count; i++) {
+          const idx = ((scope.head - 1 - i) % SCOPE_N + SCOPE_N) % SCOPE_N;
+          const ago = t - scope.t[idx];
+          if (ago > win) break;
+          const x = W - (ago / win) * W;
+          const y = mid - arr[idx] * yk;
+          if (first) { c2d.moveTo(x, y); first = false; } else c2d.lineTo(x, y);
+        }
+        c2d.stroke(); c2d.setLineDash([]);
+      }
+
+      function renderScope(t) {
+        const pal = getPalette();
+        const W = scopeCanvas.clientWidth, H = scopeCanvas.clientHeight;
+        sctx.clearRect(0, 0, W, H);
+        const win = BAR * 2;
+        const mid = Math.floor(H / 2) + 0.5;
+        const yk = (H * 0.42) / 0.5;
+
+        drawScopeGrid(sctx, W, H, win, pal);
+        drawScopeTrace(sctx, scope.tg, t, W, mid, yk, win, pal.mutedHex, [3, 3], 1);
+        const locked = state.hasSwing && Math.abs(state.errMs) < TUNING.lockMs;
+        drawScopeTrace(sctx, scope.th, t, W, mid, yk, win, locked ? pal.calderRedHex : pal.p1Hex, [], 1.6);
+
+        sctx.font = '9px "JetBrains Mono", ui-monospace, Menlo, monospace';
+        sctx.fillStyle = pal.mutedHex;
+        sctx.textBaseline = 'top';
+        sctx.fillText('— θ SWING   ┄ BEAT TARGET', 6, 5);
+      }
+
+      function renderMatchScope(t) {
+        const pal = getPalette();
+        const W = matchScopeCanvas.clientWidth, H = matchScopeCanvas.clientHeight;
+        mctx.clearRect(0, 0, W, H);
+        if (W < 10 || H < 10) return;
+        const win = BAR * 2;
+        const mid = Math.floor(H / 2) + 0.5;
+        const yk = (H * 0.40) / 0.48;
+
+        drawScopeGrid(mctx, W, H, win, pal);
+        drawScopeTrace(mctx, scope.tg, t, W, mid, yk, win, rgba(pal.mutedRGB, 0.35), [2, 4], 1);
+
+        const matchHigh = state.waveMatchPct >= 74 || state.finale;
+        if (matchHigh) {
+          // Calder Red + Ultramarine waves fuse into warm Calder Cadmium Gold
+          drawScopeTrace(mctx, scope.tp2, t, W, mid, yk, win, rgba(pal.calder.red, 0.72), [], 2.6);
+          drawScopeTrace(mctx, scope.th, t, W, mid, yk, win, pal.calderYellowHex, [], 2.0);
+        } else {
+          const p2Col = rgba(mix(pal.p2RGB, pal.calder.blue, calderBloomFactor()));
+          const p1Col = rgba(mix(pal.p1RGB, pal.calder.red, calderBloomFactor()));
+          drawScopeTrace(mctx, scope.tp2, t, W, mid, yk, win, p2Col, [], 1.5);
+          drawScopeTrace(mctx, scope.th, t, W, mid, yk, win, p1Col, [], 1.6);
+        }
+      }
+
+      function renderDial(t) {
+        const pal = getPalette();
+        const W = dialCanvas.clientWidth, H = dialCanvas.clientHeight;
+        dctx.clearRect(0, 0, W, H);
+        const cx = W / 2, cy = H / 2;
+        const R = Math.min(W, H) * 0.33;
+        const sm = calderBloomFactor();
+        const c2 = rgba(mix(pal.p2RGB, pal.calder.blue, sm));
+        const { p2x, p2y, p2mag } = state.input;
+
+        // 1. Geometric 8-Point Star polygon background ("stervorm")
+        dctx.strokeStyle = pal.borderHex;
+        dctx.fillStyle = pal.starFill;
+        dctx.lineWidth = 1;
+        dctx.beginPath();
+        for (let k = 0; k < 16; k++) {
+          const ang = (k * Math.PI) / 8;
+          const rad = k % 2 === 0 ? R * 0.96 : R * 0.36;
+          const px = cx + Math.sin(ang) * rad;
+          const py = cy - Math.cos(ang) * rad;
+          if (k === 0) dctx.moveTo(px, py);
+          else dctx.lineTo(px, py);
+        }
+        dctx.closePath();
+        dctx.fill();
+        dctx.stroke();
+
+        // Pre-swing timing pulse ring (warm Calder Cadmium Ochre in sweet window)
+        if (state.audioStarted && state.hasSwing) {
+          const halfBarFrac = frac(clock.barPos * 2);
+          const distToCross = 1 - halfBarFrac;
+          const isSweetWindow = distToCross < 0.28;
+          const pulseR = R * (0.24 + distToCross * 0.68);
+          dctx.strokeStyle = isSweetWindow ? pal.sweetRing : rgba(pal.mutedRGB, 0.24);
+          dctx.lineWidth = isSweetWindow ? 1.5 : 1;
+          dctx.setLineDash([3, 3]);
+          dctx.beginPath();
+          dctx.arc(cx, cy, pulseR, 0, Math.PI * 2);
+          dctx.stroke();
+          dctx.setLineDash([]);
+        }
+
+        // 2. 8 Directional Star Rays + Outward Arrowheads + Chord Labels
+        const ARROW_GLYPHS = ['↑', '↗', '→', '↘', '↓', '↙', '←', '↖'];
+        for (let i = 0; i < 8; i++) {
+          const a = (i * Math.PI) / 4;
+          const dx = Math.sin(a);
+          const dy = -Math.cos(a);
+          const nx = -dy, ny = dx;
+          const sel = i === state.chordIdx;
+
+          const rStart = R * 0.24;
+          const rTip = sel ? R * 1.02 : R * 0.90;
+
+          dctx.strokeStyle = sel ? c2 : pal.borderStrongHex;
+          dctx.lineWidth = sel ? 2.6 : 1.1;
+          dctx.beginPath();
+          dctx.moveTo(cx + dx * rStart, cy + dy * rStart);
+          dctx.lineTo(cx + dx * (rTip - 7), cy + dy * (rTip - 7));
+          dctx.stroke();
+
+          const ah = sel ? 9 : 6.5;
+          const aw = sel ? 5.5 : 4;
+          dctx.fillStyle = sel ? c2 : pal.borderStrongHex;
+          dctx.beginPath();
+          dctx.moveTo(cx + dx * rTip, cy + dy * rTip);
+          dctx.lineTo(cx + dx * (rTip - ah) + nx * aw, cy + dy * (rTip - ah) + ny * aw);
+          dctx.lineTo(cx + dx * (rTip - ah) - nx * aw, cy + dy * (rTip - ah) - ny * aw);
+          dctx.closePath();
+          dctx.fill();
+
+          if (sel && state.strikePulse > 0) {
+            dctx.strokeStyle = rgba(pal.calder.yellow, state.strikePulse);
+            dctx.lineWidth = 1.2;
+            dctx.beginPath();
+            dctx.arc(cx + dx * rTip, cy + dy * rTip, 5 + (1 - state.strikePulse) * 10, 0, Math.PI * 2);
+            dctx.stroke();
+          }
+
+          const lx = cx + dx * R * 1.33;
+          const ly = cy + dy * R * 1.33;
+          dctx.font = `${sel ? 600 : 400} 11px "JetBrains Mono", ui-monospace, Menlo, monospace`;
+          dctx.textAlign = 'center';
+          dctx.textBaseline = 'middle';
+          dctx.fillStyle = sel ? (sm > 0.45 ? pal.textHex : c2) : pal.mutedHex;
+          dctx.fillText(`${ARROW_GLYPHS[i]} ${CHORDS[i].name}`, lx, ly);
+        }
+
+        // 3. Live Joystick Vector Arrow (warm Calder Cadmium Ochre pointer)
+        if (p2mag > 0.12) {
+          const sx = cx + p2x * R * 0.94;
+          const sy = cy + p2y * R * 0.94;
+          const ux = p2x / Math.max(0.001, p2mag);
+          const uy = p2y / Math.max(0.001, p2mag);
+          const px = -uy, py = ux;
+
+          dctx.strokeStyle = pal.pointerHex;
+          dctx.lineWidth = 2;
+          dctx.beginPath();
+          dctx.moveTo(cx, cy);
+          dctx.lineTo(sx, sy);
+          dctx.stroke();
+
+          dctx.fillStyle = pal.pointerHex;
+          dctx.beginPath();
+          dctx.moveTo(sx + ux * 5, sy + uy * 5);
+          dctx.lineTo(sx - ux * 5 + px * 4.5, sy - uy * 5 + py * 4.5);
+          dctx.lineTo(sx - ux * 5 - px * 4.5, sy - uy * 5 - py * 4.5);
+          dctx.closePath();
+          dctx.fill();
+        } else if (state.audioStarted && (t - state.p2LastInput > 3.0)) {
+          const demoA = ((Math.floor(t * 1.2) % 8) * Math.PI) / 4;
+          const reach = (0.35 + 0.45 * (0.5 + 0.5 * Math.sin(t * 4.5))) * R;
+          const gx = cx + Math.sin(demoA) * reach;
+          const gy = cy - Math.cos(demoA) * reach;
+          dctx.strokeStyle = pal.p2Ghost;
+          dctx.lineWidth = 1.5;
+          dctx.setLineDash([2, 3]);
+          dctx.beginPath(); dctx.moveTo(cx, cy); dctx.lineTo(gx, gy); dctx.stroke();
+          dctx.setLineDash([]);
+        }
+
+        // Centre stick hub
+        dctx.fillStyle = pal.bgHex;
+        dctx.strokeStyle = p2mag > 0.25 ? pal.pointerHex : pal.borderStrongHex;
+        dctx.lineWidth = 1.2;
+        dctx.beginPath();
+        dctx.arc(cx, cy, R * 0.21, 0, Math.PI * 2);
+        dctx.fill();
+        dctx.stroke();
+
+        dctx.font = '600 11px "JetBrains Mono", ui-monospace, Menlo, monospace';
+        dctx.textAlign = 'center';
+        dctx.textBaseline = 'middle';
+        dctx.fillStyle = pal.textHex;
+        dctx.fillText(CHORDS[state.chordIdx].roman, cx, cy);
+        dctx.textAlign = 'start';
+      }
+
+      // =========================================================================
+      // 16. DOM TELEMETRY
+      // =========================================================================
+      function coachMessage(t) {
+        if (!state.audioStarted) return ['KLIK OF DRUK ENTER OM TE STARTEN', ''];
+        if (state.finale) return ['FULL SYNC // HOUD HET VAST — JULLIE ZIJN ÉÉN INSTRUMENT', 'lock'];
+        const p1Active = t - state.p1LastInput < TUNING.p1IdleSec;
+        const p2Active = t - state.p2LastInput < TUNING.p2IdleSec;
+        if (!p1Active && state.amp < 0.1) return ['SPELER 1: DUW DE LINKER STICK LINKS ⟷ RECHTS — ZET HET MOBIEL IN BEWEGING', 'p1'];
+        if (state.hasSwing && Math.abs(state.errMs) > TUNING.inPhaseMs) {
+          const late = state.errMs > 0;
+          return [`SPELER 1: VOLG DE STIPPELLIJN — ${Math.round(Math.abs(state.errMs))} MS TE ${late ? 'LAAT' : 'VROEG'}`, 'p1'];
+        }
+        if (!p1Active) return ['SPELER 1: BLIJF DUWEN — ZONDER MOTOR VALT DE MUZIEK STIL', 'p1'];
+        if (!p2Active) return ['SPELER 2: DUW DE RECHTER STICK RICHTING ÉÉN VAN DE 8 STER-PIJLEN', 'p2'];
+        const recent = state.evals.filter((e) => t - e.t < 2 * BAR + 0.25);
+        if (!recent.length) return ['SPELER 2: RICHT EEN STER-PIJL VLAK VOORDAT HET MOBIEL HET MIDDEN RAAKT', 'p2'];
+        const avg = recent.reduce((s, e) => s + e.score, 0) / recent.length;
+        if (avg < 0.6) return ['SPELER 2: WISSEL VAN PIJL VLAK VÓÓR DE ZWAAI DOOR HET MIDDEN', 'p2'];
+        const need = TUNING.goodBarsNeeded[state.layers] - state.goodStreak;
+        return [`LIJNEN MATCHEN // NOG ${need} ${need === 1 ? 'MAAT' : 'MATEN'} TOT L${state.layers + 1} ${LAYER_NAMES[state.layers]}`, 'lock'];
+      }
+
+      function renderDOM(t) {
+        const locked = state.hasSwing && Math.abs(state.errMs) < TUNING.lockMs;
+        const inPhase = state.hasSwing && Math.abs(state.errMs) < TUNING.inPhaseMs;
+        const p1Active = t - state.p1LastInput < TUNING.p1IdleSec;
+        const p2Active = t - state.p2LastInput < TUNING.p2IdleSec;
+        const cyanAll = state.finale;
+
+        // Nav
+        setText($('navPads'), state.routeLabel);
+        setText($('navPhase'), state.hasSwing ? `${signStr(state.errMs)} MS` : '— MS');
+        setClass($('navPhase'), 'is-locked', locked);
+        setText($('navLayers'), `${state.layers} / 4${state.finale ? ' // FULL SYNC' : ''}`);
+        setClass($('navLayers'), 'is-locked', state.finale);
+        setText($('navSync'), `${state.syncQ.toFixed(2)} / 1.00`);
+        setClass($('navSync'), 'is-locked', state.syncMix > 0.5);
+
+        // Top HUD
+        const beatPos = clock.barPos * 4;
+        const bar = Math.max(0, Math.floor(clock.barPos));
+        const beat = ((Math.floor(beatPos) % 4) + 4) % 4;
+        setText($('hudBar'), `BAR ${String(bar + 1).padStart(4, '0')} · BEAT ${beat + 1}`);
+        beatDots.forEach((el, i) => { setClass(el, 'on', i === beat && state.audioStarted); setClass(el, 'down', i === 0 || i === 2); });
+        const ch = CHORDS[state.chordIdx];
+        setText($('hudChord'), `CHORD ${ch.name} // ${ch.roman} // ${state.layers}/4 LAGEN`);
+
+        // P1 panel
+        setText($('p1Status'), p1Active ? 'PUMPING' : state.amp > 0.06 ? 'COASTING' : 'IDLE');
+        setClass($('p1Status'), 'status-on', p1Active);
+        const mPhase = $('mPhase');
+        if (!state.hasSwing) setText(mPhase, 'NO SWING');
+        else if (locked) setText(mPhase, 'PHASE LOCK');
+        else setText(mPhase, `${signStr(state.errMs)} MS ${state.errMs > 0 ? 'LATE' : 'EARLY'}`);
+        setClass(mPhase, 'is-locked', locked || cyanAll);
+        setClass(mPhase, 'is-dim', !state.hasSwing);
+        setClass(mPhase, 'is-warn', state.hasSwing && !inPhase);
+        setText($('mPhaseDeg'), state.hasSwing ? `${signStr((state.errMs / BAR_MS) * 360, 1)}°` : '—');
+        const marker = $('pmMarker');
+        const mp = state.hasSwing ? 50 + clamp(state.errMs / QUARTER_BAR_MS, -1, 1) * 50 : 50;
+        marker.style.left = `${mp}%`;
+        setClass(marker, 'is-locked', locked || cyanAll);
+        setClass(marker, 'is-off', !state.hasSwing);
+
+        const ampDeg = (state.amp * 180) / Math.PI;
+        setText($('mAmp'), `${ampDeg.toFixed(1)}°`);
+        $('barAmp').style.width = `${Math.round(clamp01(state.amp / 0.45) * 100)}%`;
+        setClass($('barAmp'), 'is-locked', cyanAll);
+        const push = state.input.p1x;
+        setText($('mPush'), state.input.p1brake ? 'BRAKE' : signStr(push, 2));
+        const bp = $('barPush');
+        bp.style.left = `${push >= 0 ? 50 : 50 + push * 50}%`;
+        bp.style.width = `${Math.abs(push) * 50}%`;
+        setText($('mPeriod'), state.period > 0 && t - state.lastCrossT < BAR ? `${Math.round(state.period * 1000)} MS` : '— MS');
+        setText($('mPll'), !state.pllActive ? 'OFF' : locked ? 'LOCKED' : Math.abs(state.errMs) < 250 ? 'TRACKING' : 'CAPTURE');
+        setClass($('mPll'), 'is-locked', state.pllActive && locked);
+        setText($('mTurb'), state.turb.toFixed(2));
+        setText($('mDetune'), `${state.detune >= 0 ? '+' : '−'}${Math.abs(state.detune)} CENTS`);
+
+        setClass($('c-push'), 'active', Math.abs(push) > 0.2 && !cyanAll);
+        setClass($('c-push'), 'locked-active', Math.abs(push) > 0.2 && cyanAll);
+        setClass($('c-brake'), 'active', state.input.p1brake);
+
+        // P2 panel
+        setText($('p2Status'), p2Active ? 'VOICING' : 'IDLE');
+        setClass($('p2Status'), 'status-on', p2Active);
+        setText($('mStick'), state.input.p2mag > 0.25 ? `KRACHT ${Math.round(state.input.p2mag * 100)}%` : 'DUW → PIJL');
+        setText($('mChord'), ch.name);
+        setText($('mRoman'), ch.roman);
+        setText($('mTones'), chordTones(ch));
+        setClass($('mChord'), 'is-locked', cyanAll);
+        setText($('mChordAge'), state.input.p2mag > 0.4 ? 'SELECT' : 'HOLD');
+        const mt = $('mTiming');
+        if (state.pendingChange) {
+          setText(mt, 'ARMED → ZWAAI');
+          setClass(mt, 'is-dim', false); setClass(mt, 'is-warn', false); setClass(mt, 'is-locked', false);
+        } else if (state.lastEval && t - state.lastEval.t < 4 * BAR) {
+          const e = state.lastEval;
+          const label = e.score >= 0.95 ? 'OP DE ZWAAI' : e.score >= 0.8 ? 'NET OP TIJD' : e.score >= 0.4 ? 'IETS VROEG' : 'TE VROEG';
+          setText(mt, `${signStr(e.ms)} MS · ${label}`);
+          setClass(mt, 'is-locked', e.score >= 0.8);
+          setClass(mt, 'is-warn', e.score < 0.6);
+          setClass(mt, 'is-dim', false);
+        } else {
+          setText(mt, state.amp < 0.06 ? 'WACHT OP ZWAAI' : 'WISSEL AKKOORD');
+          setClass(mt, 'is-dim', true); setClass(mt, 'is-warn', false); setClass(mt, 'is-locked', false);
+        }
+        const recent8 = state.evals.slice(-8);
+        const rate = recent8.length ? Math.round((recent8.filter((e) => e.score >= 0.8).length / recent8.length) * 100) : null;
+        setText($('mRate'), rate === null ? 'ON-SWING —' : `ON-SWING ${rate}%`);
+        setText($('mFilter'), `${Math.round(state.filterHz)} HZ`);
+        $('barFilter').style.width = `${Math.round(clamp01((state.filterHz - 450) / 5600) * 100)}%`;
+        setText($('mSustain'), `${state.sustain.toFixed(1)} S`);
+        $('barSustain').style.width = `${Math.round(clamp01((state.sustain - 0.5) / 3) * 100)}%`;
+        setClass($('barFilter'), 'is-locked', cyanAll);
+        setClass($('barSustain'), 'is-locked', cyanAll);
+        setText($('mStrikes'), String(state.strikes));
+        setText($('mChimes'), String(state.chimes));
+        setClass($('c-dial'), 'active', state.input.p2mag > 0.25 && !cyanAll);
+        setClass($('c-dial'), 'locked-active', state.input.p2mag > 0.25 && cyanAll);
+
+        // Single Unified Phase & Sync Screen under the Mobile
+        const matchPct = Math.round(clamp(state.waveMatchPct, 0, 100));
+        const matchHigh = matchPct >= 74 || cyanAll;
+        const p1NowOk = p1Active && state.amp > 0.1 && inPhase;
+        const recentNow = state.evals.filter((e) => t - e.t < 2 * BAR + 0.25);
+        const p2NowAvg = recentNow.length ? recentNow.reduce((s, e) => s + e.score, 0) / recentNow.length : 0;
+        const p2NowOk = p2Active && ((recentNow.length > 0 && p2NowAvg >= 0.6) || state.input.p2mag > 0.45);
+        const bothNowOk = p1NowOk && p2NowOk;
+
+        const PHASE_LABELS = [
+          'FASE 0 / 4 — START',
+          'FASE 1 / 4 — KICK',
+          'FASE 2 / 4 — BASS',
+          'FASE 3 / 4 — CHORDS',
+          'FASE 4 / 4 — FULL SYNC'
+        ];
+        const psTitle = $('psTitle');
+        setText(psTitle, PHASE_LABELS[state.layers]);
+        setClass(psTitle, 'is-locked', state.layers > 0 && (bothNowOk || cyanAll));
+
+        const psStatus = $('psStatus');
+        let statusMsg = '';
+        let statusTone = '';
+        if (!state.audioStarted) {
+          statusMsg = 'KLIK OF ENTER OM TE STARTEN';
+        } else if (state.finale) {
+          statusMsg = 'ÉÉN INSTRUMENT // 100% LOCK';
+          statusTone = 'lock';
+        } else if (!p1NowOk) {
+          statusMsg = !p1Active && state.amp < 0.1
+            ? 'P1: ZWAAI LINKER STICK ← →'
+            : `P1: VOLG BEAT (${Math.round(Math.abs(state.errMs))} MS)`;
+          statusTone = 'p1';
+        } else if (!p2NowOk) {
+          statusMsg = 'P2: RICHT RECHTER STICK → STER';
+          statusTone = 'p2';
+        } else {
+          const needBars = TUNING.goodBarsNeeded[state.layers];
+          statusMsg = `MATCH ${matchPct}% · MAAT ${state.goodStreak}/${needBars} → FASE ${state.layers + 1}`;
+          statusTone = 'lock';
+        }
+        setText(psStatus, statusMsg);
+        setClass(psStatus, 'p1', statusTone === 'p1');
+        setClass(psStatus, 'p2', statusTone === 'p2');
+        setClass(psStatus, 'is-locked', statusTone === 'lock');
+
+        const phaseScreen = $('phaseScreen');
+        setClass(phaseScreen, 'is-syncing', bothNowOk && !cyanAll);
+        setClass(phaseScreen, 'is-locked', matchHigh || cyanAll);
+
+        layerCells.forEach((el, i) => {
+          const isOn = state.layers > i;
+          const isNext = state.layers === i;
+          setClass(el, 'on', isOn);
+          setClass(el, 'is-locked', isOn && (cyanAll || state.syncMix > 0.5));
+          setClass(el, 'next', isNext);
+          if (isNext) {
+            const need = TUNING.goodBarsNeeded[i];
+            const subBar = bothNowOk && state.audioStarted ? frac(clock.barPos) : 0;
+            const pct = clamp01((state.goodStreak + subBar) / need) * 100;
+            layerBars[i].style.width = `${Math.round(pct)}%`;
+          } else {
+            layerBars[i].style.width = '0%';
+          }
+        });
+
+        setClass(document.body, 'is-finale', state.finale);
+        setClass(btnAudio, 'is-locked', state.finale);
+      }
+
+      // =========================================================================
+      // 17. BUTTONS & MAIN LOOP
+      // =========================================================================
+      btnStartOverlay.addEventListener('click', () => initAudio());
+      btnAudio.addEventListener('click', () => { if (!state.audioStarted) initAudio(); });
+      btnTheme.addEventListener('click', () => toggleColorScheme());
+      btnPadMode.addEventListener('click', () => {
+        const order = ['AUTO', 'SPLIT', 'DUAL'];
+        state.padMode = order[(order.indexOf(state.padMode) + 1) % order.length];
+        btnPadMode.textContent = state.padMode === 'AUTO' ? 'MODE: AUTO (KBD + PAD)' : `MODE: ${state.padMode}`;
+      });
+
+      btnRec.addEventListener('click', () => {
+        if (recorder.active) stopRecording();
+        else startRecording(true);
+      });
+      btnShowClip.addEventListener('click', () => openClipModal());
+      $('btnCloseClip').addEventListener('click', () => {
+        $('clipModal').classList.remove('visible');
+        $('clipPreviewVideo').pause();
+      });
+      $('clipModal').addEventListener('click', (e) => {
+        if (e.target === $('clipModal')) {
+          $('clipModal').classList.remove('visible');
+          $('clipPreviewVideo').pause();
+        }
+      });
+
+      btnReset.addEventListener('click', () => {
+        Object.assign(state, {
+          theta: 0.12, omega: 0, alpha: 0, turb: 0, detune: 0, period: 0,
+          layers: 0, goodStreak: 0, badStreak: 0, barLog: [], evals: [], lastEval: null,
+          pendingChange: null, q1Live: 0, q2: 0, syncQ: 0, waveMatchPct: 0, finale: false, strikes: 0, chimes: 0,
+          chordIdx: 0, autoRecordedFinale: false
+        });
+        scope.head = 0;
+        scope.count = 0;
+        for (const n of NODES) {
+          n.phi = 0; n.dphi = 0; n.psi = 0; n.dpsi = 0; n.trailCount = 0; n.flash = 0;
+          n.vis = n.layer === 0 ? 1 : 0;
+        }
+        hubTrail.trailCount = 0;
+        if (audio) { audio.chime.releaseAll(); audio.tinkle.releaseAll(); audio.shimmer.releaseAll(); }
+      });
+
+      let lastMs = performance.now();
+      function frame(nowMs) {
+        const dt = Math.min(0.05, Math.max(0.001, (nowMs - lastMs) / 1000));
+        lastMs = nowMs;
+        const t = nowMs / 1000;
+        try {
+          updateClock(t);
+          pollInput(t);
+          updateMotor(dt, t);
+          updateVoice(dt, t);
+          updateMobile(dt, t);
+          updateCollab(dt, t);
+          syncAudio(dt, t);
+          pushScope(t);
+          renderStage();
+          renderPosterFrame();
+          renderScope(t);
+          renderMatchScope(t);
+          renderDial(t);
+          renderDOM(t);
+        } catch (err) {
+          console.error('[calder] frame error', err);
+        }
+        requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+
+      // Debug hook for tuning in the console
+      window.__calder = { state, TUNING, NODES, startRecording, stopRecording };
+    })();
+  </script>
+</body>
+</html>

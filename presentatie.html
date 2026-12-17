@@ -1,0 +1,1506 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      const savedScheme = localStorage.getItem('color-scheme');
+      if (savedScheme === 'light' || savedScheme === 'dark') {
+        document.querySelector('meta[name="color-scheme"]').content = savedScheme;
+      }
+    } catch (_) {}
+  </script>
+  <title>PRESENTATIE // LEVEL 03 — SYNC: THE CALDER MOBILE v2</title>
+  <meta name="description" content="Sprint- en ontwerpupdate voor Night of the Nerds 2027 Level 03 — SYNC: The Calder Mobile v2. Playtest-iteraties (les Pieter), sync-mechaniek, visuele states, code-architectuur en locatietests.">
+  <link rel="canonical" href="https://maxdoesborgh.github.io/sync-02-calder-mobile/presentatie.html">
+  <meta property="og:title" content="PRESENTATIE // LEVEL 03 — SYNC: THE CALDER MOBILE v2">
+  <meta property="og:description" content="Overzicht van versie 2 na playtesten: 8-punts richtingsster, dual-wave fasescherm, authentieke Calder-pigmenten in Dark & Light modus en 15s MP4 QR-download.">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="nl_NL">
+  <meta property="og:image" content="https://maxdoesborgh.github.io/sync-02-calder-mobile/screenshots/state-4-fullsync-dark.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="PRESENTATIE // LEVEL 03 — SYNC: THE CALDER MOBILE v2">
+  <meta name="twitter:description" content="Sprint-update Level 03 — SYNC: The Calder Mobile v2 (Fontys HBO-ICT S4 — Max Doesborgh).">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "PresentationDigitalDocument",
+    "name": "LEVEL 03 — SYNC // 02 THE CALDER MOBILE v2 — Sprint & Playtest Presentatie",
+    "author": {
+      "@type": "Person",
+      "name": "Max Doesborgh"
+    },
+    "inLanguage": "nl-NL",
+    "about": "Coöperatieve web-installatie geïnspireerd op Alexander Calder voor Night of the Nerds 2027 (Fontys HBO-ICT S4)."
+  }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light dark;
+
+      /* Exact dezelfde tokens als calder_mobile_v2.html */
+      --bg-light: #F5F2EB;
+      --bg-dark: #08090A;
+      --surface-light: #EFECE4;
+      --surface-dark: #0D0F13;
+      --border-light: #D5D0C5;
+      --border-dark: #1E222B;
+      --border-strong-light: #9C9689;
+      --border-strong-dark: #3A3F4B;
+      --text-light: #141518;
+      --text-dark: #F4F4F5;
+      --body-light: #353430;
+      --body-dark: #B6B7BE;
+      --muted-light: #625F58;
+      --muted-dark: #71717A;
+      --p1-light: #3B3127;
+      --p1-dark: #F2E6CF;
+      --p2-light: #284566;
+      --p2-dark: #A9BCD0;
+
+      --calder-red-light: #C93E22;
+      --calder-red-dark: #D4472B;
+      --calder-blue-light: #1D4DA8;
+      --calder-blue-dark: #2155B8;
+      --calder-yellow-light: #E2A822;
+      --calder-yellow-dark: #EAB838;
+      --calder-contrast-light: #18191C;
+      --calder-contrast-dark: #F4EFE4;
+      --calder-contrast-fg-light: #F5F2EB;
+      --calder-contrast-fg-dark: #08090A;
+
+      --lock-ink-light: #8C5B00;
+      --lock-ink-dark: #EAB838;
+      --lock-border-light: #C98A0E;
+      --lock-border-dark: #EAB838;
+      --backdrop-light: rgba(20, 21, 24, 0.78);
+      --backdrop-dark: rgba(4, 5, 6, 0.88);
+
+      --calder-ivory: #F4EFE4;
+      --calder-carbon: #141518;
+
+      --bg: var(--bg-light);
+      --surface: var(--surface-light);
+      --border: var(--border-light);
+      --border-strong: var(--border-strong-light);
+      --text: var(--text-light);
+      --body: var(--body-light);
+      --muted: var(--muted-light);
+      --p1: var(--p1-light);
+      --p2: var(--p2-light);
+      --calder-red: var(--calder-red-light);
+      --calder-blue: var(--calder-blue-light);
+      --calder-yellow: var(--calder-yellow-light);
+      --calder-contrast: var(--calder-contrast-light);
+      --calder-contrast-fg: var(--calder-contrast-fg-light);
+      --lock-ink: var(--lock-ink-light);
+      --lock-border: var(--lock-border-light);
+      --backdrop: var(--backdrop-light);
+
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      accent-color: var(--calder-red);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: var(--bg-dark);
+        --surface: var(--surface-dark);
+        --border: var(--border-dark);
+        --border-strong: var(--border-strong-dark);
+        --text: var(--text-dark);
+        --body: var(--body-dark);
+        --muted: var(--muted-dark);
+        --p1: var(--p1-dark);
+        --p2: var(--p2-dark);
+        --calder-red: var(--calder-red-dark);
+        --calder-blue: var(--calder-blue-dark);
+        --calder-yellow: var(--calder-yellow-dark);
+        --calder-contrast: var(--calder-contrast-dark);
+        --calder-contrast-fg: var(--calder-contrast-fg-dark);
+        --lock-ink: var(--lock-ink-dark);
+        --lock-border: var(--lock-border-dark);
+        --backdrop: var(--backdrop-dark);
+      }
+    }
+
+    :root:has(> head > meta[name="color-scheme"][content="dark"]) {
+      color-scheme: dark;
+      --bg: var(--bg-dark);
+      --surface: var(--surface-dark);
+      --border: var(--border-dark);
+      --border-strong: var(--border-strong-dark);
+      --text: var(--text-dark);
+      --body: var(--body-dark);
+      --muted: var(--muted-dark);
+      --p1: var(--p1-dark);
+      --p2: var(--p2-dark);
+      --calder-red: var(--calder-red-dark);
+      --calder-blue: var(--calder-blue-dark);
+      --calder-yellow: var(--calder-yellow-dark);
+      --calder-contrast: var(--calder-contrast-dark);
+      --calder-contrast-fg: var(--calder-contrast-fg-dark);
+      --lock-ink: var(--lock-ink-dark);
+      --lock-border: var(--lock-border-dark);
+      --backdrop: var(--backdrop-dark);
+    }
+
+    :root:has(> head > meta[name="color-scheme"][content="light"]) {
+      color-scheme: light;
+      --bg: var(--bg-light);
+      --surface: var(--surface-light);
+      --border: var(--border-light);
+      --border-strong: var(--border-strong-light);
+      --text: var(--text-light);
+      --body: var(--body-light);
+      --muted: var(--muted-light);
+      --p1: var(--p1-light);
+      --p2: var(--p2-light);
+      --calder-red: var(--calder-red-light);
+      --calder-blue: var(--calder-blue-light);
+      --calder-yellow: var(--calder-yellow-light);
+      --calder-contrast: var(--calder-contrast-light);
+      --calder-contrast-fg: var(--calder-contrast-fg-light);
+      --lock-ink: var(--lock-ink-light);
+      --lock-border: var(--lock-border-light);
+      --backdrop: var(--backdrop-light);
+    }
+
+    @supports (color: light-dark(white, black)) {
+      :root {
+        --bg: light-dark(var(--bg-light), var(--bg-dark));
+        --surface: light-dark(var(--surface-light), var(--surface-dark));
+        --border: light-dark(var(--border-light), var(--border-dark));
+        --border-strong: light-dark(var(--border-strong-light), var(--border-strong-dark));
+        --text: light-dark(var(--text-light), var(--text-dark));
+        --body: light-dark(var(--body-light), var(--body-dark));
+        --muted: light-dark(var(--muted-light), var(--muted-dark));
+        --p1: light-dark(var(--p1-light), var(--p1-dark));
+        --p2: light-dark(var(--p2-light), var(--p2-dark));
+        --calder-red: light-dark(var(--calder-red-light), var(--calder-red-dark));
+        --calder-blue: light-dark(var(--calder-blue-light), var(--calder-blue-dark));
+        --calder-yellow: light-dark(var(--calder-yellow-light), var(--calder-yellow-dark));
+        --calder-contrast: light-dark(var(--calder-contrast-light), var(--calder-contrast-dark));
+        --calder-contrast-fg: light-dark(var(--calder-contrast-fg-light), var(--calder-contrast-fg-dark));
+        --lock-ink: light-dark(var(--lock-ink-light), var(--lock-ink-dark));
+        --lock-border: light-dark(var(--lock-border-light), var(--lock-border-dark));
+        --backdrop: light-dark(var(--backdrop-light), var(--backdrop-dark));
+      }
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      border-radius: 0;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      overflow: hidden;
+    }
+
+    body {
+      display: grid;
+      grid-template-rows: auto auto 1fr auto;
+      height: 100vh;
+      height: 100dvh;
+    }
+
+    :focus-visible {
+      outline: 1px solid var(--text);
+      outline-offset: 2px;
+    }
+
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+    }
+
+    .theme-opt-to-light { display: none; }
+    .theme-opt-to-dark { display: inline-flex; align-items: center; gap: 5px; }
+    @media (prefers-color-scheme: dark) {
+      .theme-opt-to-light { display: inline-flex; align-items: center; gap: 5px; }
+      .theme-opt-to-dark { display: none; }
+    }
+    :root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-opt-to-light {
+      display: inline-flex; align-items: center; gap: 5px;
+    }
+    :root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-opt-to-dark {
+      display: none;
+    }
+    :root:has(> head > meta[name="color-scheme"][content="light"]) .theme-opt-to-light {
+      display: none;
+    }
+    :root:has(> head > meta[name="color-scheme"][content="light"]) .theme-opt-to-dark {
+      display: inline-flex; align-items: center; gap: 5px;
+    }
+
+    /* ---------- HEADER (Identiek aan calder_mobile_v2.html) ---------- */
+    .sys-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 20px;
+      border-bottom: 1px solid var(--border);
+      border-image: linear-gradient(90deg, var(--calder-red) 0% 36%, var(--calder-yellow) 36% 68%, var(--calder-blue) 68% 100%) 1;
+    }
+    .brand-block {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand-title {
+      font-size: clamp(0.84rem, 1.15vw, 0.98rem);
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .brand-sub {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-tech {
+      appearance: none;
+      -webkit-appearance: none;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-tech:hover { border-color: var(--text); }
+    .btn-tech.is-locked { border-color: var(--lock-border); color: var(--lock-ink); }
+    .btn-tech:disabled { opacity: 0.38; cursor: default; border-color: var(--border); }
+
+    /* ---------- CHAPTER / TELEMETRY NAV ---------- */
+    .sys-nav {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      border-bottom: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-variant-numeric: tabular-nums;
+    }
+    .step-tab {
+      appearance: none;
+      background: var(--bg);
+      color: var(--muted);
+      border: none;
+      border-right: 1px solid var(--border);
+      padding: 8px 10px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .step-tab:last-child { border-right: none; }
+    .step-tab:hover { color: var(--text); background: var(--surface); }
+    .step-tab.is-active {
+      color: var(--text);
+      background: var(--surface);
+      box-shadow: inset 0 -2px 0 var(--calder-red);
+    }
+    .step-tab:nth-child(2).is-active { box-shadow: inset 0 -2px 0 var(--calder-blue); }
+    .step-tab:nth-child(3).is-active { box-shadow: inset 0 -2px 0 var(--calder-yellow); }
+    .step-tab:nth-child(4).is-active { box-shadow: inset 0 -2px 0 var(--calder-red); }
+    .step-tab:nth-child(5).is-active { box-shadow: inset 0 -2px 0 var(--calder-yellow); }
+    .step-tab:nth-child(6).is-active { box-shadow: inset 0 -2px 0 var(--calder-blue); }
+    .step-tab:nth-child(7).is-active { box-shadow: inset 0 -2px 0 var(--calder-contrast); }
+
+    .calder-dots {
+      display: inline-flex;
+      gap: 4px;
+      align-items: center;
+    }
+    .calder-dots i {
+      width: 7px;
+      height: 7px;
+      display: inline-block;
+    }
+
+    @media (max-width: 960px) {
+      .sys-nav {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+      .step-tab { border-bottom: 1px solid var(--border); }
+    }
+
+    /* ---------- SLIDE DECK ---------- */
+    .deck {
+      position: relative;
+      min-height: 0;
+      overflow: hidden;
+    }
+    .slide {
+      position: absolute;
+      inset: 0;
+      overflow-y: auto;
+      padding: clamp(18px, 2.6vw, 36px) clamp(20px, 3.6vw, 52px);
+      display: none;
+      flex-direction: column;
+      justify-content: safe center;
+    }
+    .slide.is-active {
+      display: flex;
+    }
+    .slide-inner {
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: clamp(14px, 1.8vh, 22px);
+    }
+
+    .kicker-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+    .kicker {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      color: var(--calder-red);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .kicker.blue { color: var(--calder-blue); }
+    .kicker.gold { color: var(--lock-ink); }
+    .kicker-meta {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      font-size: clamp(28px, 3.6vw, 48px);
+      font-weight: 900;
+      letter-spacing: -0.025em;
+      line-height: 1.05;
+    }
+    h2 {
+      font-size: clamp(22px, 2.5vw, 34px);
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+    p.lead {
+      font-size: clamp(14px, 1.15vw, 16.5px);
+      line-height: 1.55;
+      color: var(--body);
+      max-width: 88ch;
+    }
+    p.lead strong { color: var(--text); font-weight: 700; }
+
+    /* ---------- GRIDS & CARDS ---------- */
+    .hero-split {
+      display: grid;
+      grid-template-columns: 1.02fr 1.18fr;
+      gap: 1px;
+      background: var(--border);
+      border: 1px solid var(--border);
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1px;
+      background: var(--border);
+      border: 1px solid var(--border);
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1px;
+      background: var(--border);
+      border: 1px solid var(--border);
+    }
+    .code-split {
+      display: grid;
+      grid-template-columns: 1.18fr 0.95fr;
+      gap: 1px;
+      background: var(--border);
+      border: 1px solid var(--border);
+    }
+    @media (max-width: 940px) {
+      .hero-split, .grid-2, .grid-3, .code-split {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--bg);
+      padding: clamp(14px, 1.5vw, 20px);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .card.surface {
+      background: var(--surface);
+    }
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 2px 7px;
+      border: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text);
+    }
+    .tag.red { border-color: var(--calder-red); color: var(--calder-red); }
+    .tag.blue { border-color: var(--calder-blue); color: var(--calder-blue); }
+    .tag.gold { border-color: var(--lock-border); color: var(--lock-ink); }
+
+    .card h3 {
+      font-size: 15.5px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card p {
+      font-size: 13.5px;
+      line-height: 1.54;
+      color: var(--body);
+    }
+    .card p strong { color: var(--text); font-weight: 600; }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.88em;
+      padding: 1px 5px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    /* ---------- PHASE LADDER BAR ---------- */
+    .phase-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      border: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 11px;
+    }
+    .phase-step {
+      padding: 9px 12px;
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .phase-step:last-child { border-right: none; }
+    .phase-step .p-head {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+    }
+    .phase-step .p-desc {
+      font-size: 10px;
+      opacity: 0.88;
+    }
+    .phase-step.c1 { background: var(--calder-red); color: var(--calder-ivory); }
+    .phase-step.c2 { background: var(--calder-blue); color: var(--calder-ivory); }
+    .phase-step.c3 { background: var(--calder-yellow); color: var(--calder-carbon); }
+    .phase-step.c4 { background: var(--calder-contrast); color: var(--calder-contrast-fg); }
+
+    @media (max-width: 760px) {
+      .phase-strip { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    /* ---------- SCREENSHOT FIGURES & ZOOM ---------- */
+    .shot-figure {
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      margin: 0;
+    }
+    .shot-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      padding: 0;
+      cursor: zoom-in;
+      display: block;
+      width: 100%;
+      position: relative;
+      overflow: hidden;
+      border-bottom: 1px solid var(--border);
+    }
+    .shot-btn img {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 16 / 10;
+      object-fit: cover;
+      transition: transform 200ms ease;
+    }
+    .shot-btn:hover img {
+      transform: scale(1.012);
+    }
+    .video-stage {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+      border-bottom: 1px solid var(--border);
+      background: #08090A;
+    }
+    .video-stage video {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 16 / 10;
+      object-fit: cover;
+      cursor: pointer;
+    }
+    .video-live-badge {
+      position: absolute;
+      left: 8px;
+      top: 8px;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      padding: 3px 8px;
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      pointer-events: none;
+    }
+    .rec-dot {
+      width: 6px;
+      height: 6px;
+      background: var(--calder-red);
+      display: inline-block;
+    }
+    .video-ctrl-bar {
+      position: absolute;
+      right: 8px;
+      bottom: 8px;
+      display: flex;
+      gap: 6px;
+    }
+    .vid-btn {
+      appearance: none;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      padding: 4px 8px;
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+    .vid-btn:hover {
+      border-color: var(--text);
+    }
+    .vid-btn.is-on {
+      border-color: var(--lock-border);
+      color: var(--lock-ink);
+    }
+    .shot-zoom-hint {
+      position: absolute;
+      right: 8px;
+      bottom: 8px;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      padding: 3px 7px;
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .shot-caption {
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .shot-caption-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+    }
+    .shot-caption p {
+      font-size: 12.8px;
+      line-height: 1.5;
+      color: var(--body);
+    }
+    .shot-caption p strong { color: var(--text); }
+
+    /* ---------- CHECKLIST / NUMBERED LIST ---------- */
+    .tech-list {
+      list-style: none;
+      border: 1px solid var(--border);
+      background: var(--border);
+      display: grid;
+      gap: 1px;
+    }
+    .tech-list li {
+      background: var(--bg);
+      padding: 12px 16px;
+      display: grid;
+      grid-template-columns: 44px 1fr auto;
+      gap: 14px;
+      align-items: center;
+    }
+    .tech-list .idx {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--calder-red);
+      letter-spacing: 0.06em;
+    }
+    .tech-list li:nth-child(2) .idx { color: var(--calder-blue); }
+    .tech-list li:nth-child(3) .idx { color: var(--lock-ink); }
+    .tech-list li:nth-child(4) .idx { color: var(--calder-red); }
+    .tech-list li:nth-child(5) .idx { color: var(--calder-blue); }
+    .tech-list strong {
+      font-size: 14.5px;
+      display: block;
+      margin-bottom: 2px;
+    }
+    .tech-list span.desc {
+      font-size: 13px;
+      line-height: 1.48;
+      color: var(--body);
+    }
+    @media (max-width: 720px) {
+      .tech-list li { grid-template-columns: 36px 1fr; }
+      .tech-list .tag { display: none; }
+    }
+
+    /* ---------- SPEC PILLS ---------- */
+    .spec-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 4px;
+    }
+    .spec-chip {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      padding: 5px 9px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.06em;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .swatch {
+      width: 9px;
+      height: 9px;
+      display: inline-block;
+      border: 1px solid var(--border-strong);
+    }
+
+    /* ---------- FOOTER ---------- */
+    .sys-footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 20px;
+      border-top: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .nav-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .progress-readout {
+      color: var(--text);
+      font-weight: 600;
+      min-width: 84px;
+      text-align: center;
+    }
+
+    /* ---------- NATIVE LIGHTBOX DIALOG ---------- */
+    dialog#shotDialog {
+      margin: auto;
+      width: min(94vw, 1360px);
+      max-height: 92dvh;
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--text);
+      padding: 0;
+    }
+    dialog#shotDialog::backdrop {
+      background: var(--backdrop);
+    }
+    .dlg-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .dlg-body {
+      padding: 12px;
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .dlg-body img,
+    .dlg-body video {
+      width: 100%;
+      max-height: 76dvh;
+      object-fit: contain;
+      display: block;
+      border: 1px solid var(--border);
+    }
+    .dlg-caption {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--body);
+      padding: 2px 4px;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="sys-header">
+    <div class="brand-block">
+      <span class="brand-title">LEVEL 03 — SYNC // 02 THE CALDER MOBILE v2</span>
+      <span class="brand-sub">SPRINT &amp; PLAYTEST UPDATE // NIGHT OF THE NERDS 2027 // MAX DOESBORGH</span>
+    </div>
+    <div class="header-controls">
+      <a class="btn-tech is-locked" href="calder_mobile_v2.html" target="_blank" rel="noopener">OPEN PROTOTYPE v2 ↗</a>
+      <button type="button" id="btnTheme" class="btn-tech">
+        <span class="theme-opt-to-light"><span aria-hidden="true">☀</span> LIGHT<span class="sr-only"> MODUS ACTIVEREN</span></span>
+        <span class="theme-opt-to-dark"><span aria-hidden="true">☾</span> DARK<span class="sr-only"> MODUS ACTIVEREN</span></span>
+      </button>
+    </div>
+  </header>
+
+  <nav class="sys-nav" aria-label="Presentatie-onderdelen">
+    <button type="button" class="step-tab is-active" data-slide="0"><span>01 · CONCEPT v2</span></button>
+    <button type="button" class="step-tab" data-slide="1"><span>02 · PLAYTEST PIETER</span></button>
+    <button type="button" class="step-tab" data-slide="2"><span>03 · HOE SYNC WERKT</span></button>
+    <button type="button" class="step-tab" data-slide="3"><span>04 · STATES 0 → 2</span></button>
+    <button type="button" class="step-tab" data-slide="4"><span>05 · FULL SYNC D/L</span></button>
+    <button type="button" class="step-tab" data-slide="5"><span>06 · CODE &amp; QR</span></button>
+    <button type="button" class="step-tab" data-slide="6">
+      <span>07 · LOCATIETEST</span>
+      <span class="calder-dots" aria-hidden="true">
+        <i style="background:var(--calder-red)"></i>
+        <i style="background:var(--calder-blue)"></i>
+        <i style="background:var(--calder-yellow)"></i>
+      </span>
+    </button>
+  </nav>
+
+  <main class="deck" id="deck">
+
+    <!-- ================= SLIDE 1: CONCEPT & RICHTING v2 ================= -->
+    <section class="slide is-active" aria-label="Slide 1: Concept en richting versie 2">
+      <div class="slide-inner">
+        <div class="kicker-row">
+          <span class="kicker">01 // STATUS UPDATE &amp; CONCEPT</span>
+          <span class="kicker-meta">128.0 BPM // F MINEUR // 100% STANDALONE WEB</span>
+        </div>
+
+        <div class="hero-split">
+          <article class="card">
+            <div class="card-top">
+              <span>ALEXANDER CALDER (1898–1976) × MODERN SWISS UI</span>
+              <span class="tag gold">VERSIE 2</span>
+            </div>
+            <h1>The Calder Mobile v2</h1>
+            <p class="lead">
+              Het kinetische windmobiel vertaald naar een <strong>coöperatief muziekinstrument voor twee spelers</strong>,
+              waarbij niemand alleen verder kan: <strong>Speler 1 is de motor</strong> (de slingerbeweging) en
+              <strong>Speler 2 is de stem</strong> (de harmonie).
+            </p>
+            <p>
+              Na het <strong>succesvol live playtesten met Chris op locatie bij Fontys</strong> is het concept verder uitgewerkt
+              naar deze <strong>versie 2</strong> — waarin de gekoppelde slinger-mechaniek en strakke Zwitsers-minimalistische vormentaal
+              samenkomen met het authentieke kleurenpalet van Alexander Calder én een directe <strong>15-seconden video + QR-download</strong>.
+            </p>
+            <div class="spec-strip">
+              <span class="spec-chip"><span class="swatch" style="background:var(--calder-red)"></span>VERMILJOEN</span>
+              <span class="spec-chip"><span class="swatch" style="background:var(--calder-blue)"></span>ULTRAMARIJN</span>
+              <span class="spec-chip"><span class="swatch" style="background:var(--calder-yellow)"></span>CADMIUM-OKER</span>
+              <span class="spec-chip"><span class="swatch" style="background:var(--calder-contrast)"></span>KRIJTWIT / MATZWART</span>
+            </div>
+          </article>
+
+          <figure class="shot-figure">
+            <div class="video-stage">
+              <video
+                id="heroSyncVideo"
+                src="screenshots/fullsync-demo.mp4"
+                poster="screenshots/state-4-fullsync-dark.webp"
+                autoplay
+                loop
+                muted
+                playsinline
+                preload="auto"
+                width="1920"
+                height="1200"
+                aria-label="Werkende opname van The Calder Mobile v2 in Full Sync met zwaaiende Calder-gewichten, meerkleurige sporen en 8-punts akkoordster"
+              ></video>
+              <div class="video-ctrl-bar">
+                <button type="button" class="vid-btn" id="btnHeroAudio" aria-pressed="false">GELUID: UIT</button>
+                <button type="button" class="vid-btn" id="btnHeroExpand" aria-label="Vergroot video naar volledig scherm">VERGROOT ⤢</button>
+              </div>
+            </div>
+            <figcaption class="shot-caption">
+              <div class="shot-caption-head">
+                <span>LIVE OPNAME // CALDER MOBILE v2 IN BEWEGING</span>
+                <span style="color:var(--lock-ink)">FASE 4 / 4 — FULL SYNC</span>
+              </div>
+              <p>Werkende sessie-opname in Full Sync: klik op <strong>GELUID: UIT</strong> om de muziekopbouw te laten horen of op de video om hem schermvullend te openen.</p>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= SLIDE 2: PLAYTEST ITERATIES (LES PIETER) ================= -->
+    <section class="slide" aria-label="Slide 2: Aanpassingen na playtesten tijdens de les van Pieter">
+      <div class="slide-inner">
+        <div class="kicker-row">
+          <span class="kicker blue">02 // ITERATIES IN VERSIE 2 NA PLAYTESTEN (DINSDAG — LES PIETER)</span>
+          <span class="kicker-meta">4 CONCRETE ONTWERP- &amp; UX-VERBETERINGEN</span>
+        </div>
+
+        <h2>Wat ik na het playtesten van dinsdag heb aangepast</h2>
+        <p class="lead">
+          Tijdens het playtesten afgelopen dinsdag in de les van <strong>Pieter</strong> zagen we precies waar bezoekers
+          twijfelden: de ronde akkoordcirkel rechts was niet direct intuïtief en onder het mobiel stond te veel tekst. Dit is in v2 opgelost:
+        </p>
+
+        <div class="grid-2">
+          <article class="card">
+            <div class="card-top">
+              <span>01 // RECHTER PANEEL (SPELER 2)</span>
+              <span class="tag blue">JOYSTICK UX</span>
+            </div>
+            <h3>8-punts richtingsster i.p.v. een rondje</h3>
+            <p>
+              De ronde klok gaf tijdens de playtest niet duidelijk aan <em>hoe</em> je de rechter thumbstick moest duwen.
+              Deze is vervangen door een <strong>8-punts stervorm met expliciete richtingspijlen (↑ ↗ → ↘ ↓ ↙ ← ↖)</strong>
+              op zowel het rechterpaneel als het centrale scharnier, inclusief eerlijke hold-detectie wanneer je een pijl vasthoudt.
+            </p>
+          </article>
+
+          <article class="card">
+            <div class="card-top">
+              <span>02 // VISUELE RUST &amp; FEEDBACK</span>
+              <span class="tag gold">DUAL-WAVE SCOPE</span>
+            </div>
+            <h3>Vrije ruimte + 1 fasescherm met 2 oscilloscooplijnen</h3>
+            <p>
+              Alle losse statusbalken onder het mobiel zijn verwijderd zodat de sculptuur vrij ademt. Er staat nu
+              <strong>één centraal fasescherm</strong> met twee live <strong>oscilloscooplijnen (Speler 1 vs. Speler 2)</strong> die zichtbaar naar elkaar
+              toegroeien en samensmelten, gekoppeld aan vier oplopende fasen van Kick tot Full Sync.
+            </p>
+          </article>
+
+          <article class="card">
+            <div class="card-top">
+              <span>03 // VISUELE IDENTITEIT</span>
+              <span class="tag red">CALDER × DARK/LIGHT</span>
+            </div>
+            <h3>Calder-pigmenten i.p.v. AI-neonblauw + Dark/Light modus</h3>
+            <p>
+              Het generieke AI-neonblauw bij sync is volledig verwijderd. Richting sync bloeit het mobiel nu op in
+              <strong>echte Alexander Calder-kleuren</strong> (vermiljoenrood, ultramarijn, okergeel, krijtwit/matzwart en oxide-rode stangen),
+              direct schakelbaar tussen <strong>Dark Mode</strong> en een lichte <strong>Museumgalerie-modus</strong>.
+            </p>
+          </article>
+
+          <article class="card">
+            <div class="card-top">
+              <span>04 // AUDIO &amp; FESTIVAL-SOUVENIR</span>
+              <span class="tag gold">DEEP TECHNO + QR</span>
+            </div>
+            <h3>02_calder_mobile sounds + uitbundige sync &amp; MP4-opname</h3>
+            <p>
+              De warme analoge klanken uit het eerste prototype (diepe sub-puls, houten percussie-clicks en mineur-akkoorden) zijn toegepast,
+              maar bouwen richting sync <strong>veel uitbundiger</strong> op in klank en ruimte.
+              Bij Full Sync wordt automatisch een <strong>15s videoclip</strong> opgenomen om via QR te downloaden.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= SLIDE 3: HOE DE CALDER MOBILE WERKT & IN SYNC KOMT ================= -->
+    <section class="slide" aria-label="Slide 3: Hoe het mobiel werkt en in sync komt">
+      <div class="slide-inner">
+        <div class="kicker-row">
+          <span class="kicker gold">03 // MECHANIEK — HOE HET MOBIEL WERKT &amp; IN SYNC KOMT</span>
+          <span class="kicker-meta">REGEL: NIEMAND KAN ALLEEN VERDER</span>
+        </div>
+
+        <h2>Van twee losse inputs naar één synchroon instrument</h2>
+
+        <div class="grid-3">
+          <article class="card">
+            <div class="card-top">
+              <span>SPELER 1 // LINKER STICK</span>
+              <span class="tag red">DE MOTOR</span>
+            </div>
+            <h3>1. Houd het mobiel in beweging</h3>
+            <p>
+              Speler 1 duwt het mobiel rustig heen en weer als een schommel, op het ritme van de muziek. Een subtiele stippellijn laat het ideale tempo zien. Zolang Speler 1 in cadans blijft zwaaien, blijft de hartslag van de muziek lopen — stopt hij, dan valt het mobiel weer stil.
+            </p>
+          </article>
+
+          <article class="card">
+            <div class="card-top">
+              <span>SPELER 2 // RECHTER STICK</span>
+              <span class="tag blue">DE STEM</span>
+            </div>
+            <h3>2. Kies klank met de 8-punts ster</h3>
+            <p>
+              Speler 2 duwt de rechter stick richting één van de <strong>8 pijlen in de ster</strong> om een akkoord en klankkleur te kiezen. Door een pijl aan te duwen of van richting te wisselen vlak voordat het mobiel door het midden zwaait, slaat de beweging het akkoord precies op tijd aan.
+            </p>
+          </article>
+
+          <article class="card">
+            <div class="card-top">
+              <span>SAMENWERKING // OPBOUW</span>
+              <span class="tag gold">SAMENSPEL</span>
+            </div>
+            <h3>3. Lijnen vallen samen → mobiel groeit</h3>
+            <p>
+              Onderin zie je twee golflijnen: één voor elke speler. Zodra jullie ritme en timing op elkaar aansluiten, schuiven die twee lijnen over elkaar heen. Houd je dat samen vast, dan groeit er telkens een <strong>nieuwe muzieklaag én een extra onderdeel</strong> aan het mobiel. Valt één speler weg, dan bouwt het weer af.
+            </p>
+          </article>
+        </div>
+
+        <div class="phase-strip" aria-label="Opbouw van de 4 fasen">
+          <div class="phase-step c1">
+            <div class="p-head"><span>FASE 1 · KICK</span><span>STAP 1</span></div>
+            <div class="p-desc">Diepe basdrum start + rood hoofdgewicht verschijnt onder het midden.</div>
+          </div>
+          <div class="phase-step c2">
+            <div class="p-head"><span>FASE 2 · BASS</span><span>STAP 2</span></div>
+            <div class="p-desc">Warme baslijn komt erbij + extra balansarm met twee gewichten links.</div>
+          </div>
+          <div class="phase-step c3">
+            <div class="p-head"><span>FASE 3 · CHORDS</span><span>STAP 3</span></div>
+            <div class="p-desc">Volle akkoorden en percussie + grote rode klankplaat aan de rechterarm.</div>
+          </div>
+          <div class="phase-step c4">
+            <div class="p-head"><span>FASE 4 · FULL SYNC</span><span>FINALE</span></div>
+            <div class="p-desc">Volledige muziekopbouw, alle Calder-kleuren actief + automatische 15s opname.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= SLIDE 4: VISUELE STATES (FASE 0 EN FASE 2) ================= -->
+    <section class="slide" aria-label="Slide 4: Visuele states van draadmodel naar opbouw">
+      <div class="slide-inner">
+        <div class="kicker-row">
+          <span class="kicker">04 // VISUELE STATES (1/2) — VAN DRAADMODEL NAAR OPBOUW</span>
+          <span class="kicker-meta">KLIK OP EEN SCREENSHOT OM TE VERGROTEN</span>
+        </div>
+
+        <h2>Hoe de states eruitzien tijdens het samenspelen</h2>
+
+        <div class="grid-2">
+          <figure class="shot-figure">
+            <button type="button" class="shot-btn" data-zoom-src="screenshots/state-0-wireframe-dark.webp" data-zoom-caption="State 0 (Fase 0 / 4 — Start): Speler 1 zwaait al in Phase Lock, maar zonder Speler 2 blijft het mobiel een hol 1px technisch draadmodel op 0/4 lagen.">
+              <img src="screenshots/state-0-wireframe-dark.webp" alt="Screenshot Fase 0 van 4: hol technisch draadmodel zonder Calder-kleuren wanneer slechts één speler actief is" width="1440" height="900" fetchpriority="low">
+              <span class="shot-zoom-hint">VERGROOT ⤢</span>
+            </button>
+            <figcaption class="shot-caption">
+              <div class="shot-caption-head">
+                <span>STATE 0 // FASE 0 / 4 — DRAADMODEL (SOLO-LIMIET)</span>
+                <span class="tag">0 / 4 LAGEN</span>
+              </div>
+              <p>
+                <strong>Wat je ziet:</strong> Zelfs als Speler 1 al strak op het ritme zwaait, blijft het systeem zonder Speler 2 op
+                <strong>Fase 0 van 4</strong>. De gewichten zijn holle technische lijnen, de twee golflijnen onderin liggen los van elkaar en het scherm geeft direct aan dat Speler 2 de ster moet richten.
+              </p>
+            </figcaption>
+          </figure>
+
+          <figure class="shot-figure">
+            <button type="button" class="shot-btn" data-zoom-src="screenshots/state-2-building-dark.webp" data-zoom-caption="State 2 (Fase 2 / 4 — Bass): Speler 2 richt de rechter pijl (Cm), blokken 1·KICK en 2·BASS kleuren rood en blauw, extra armen verschijnen en de twee golflijnen matchen voor 80%.">
+              <img src="screenshots/state-2-building-dark.webp" alt="Screenshot Fase 2 van 4: Kick en Bass ontgrendeld, extra linker sub-arm zichtbaar en twee oscilloscooplijnen convergeren naar 80 procent match" width="1440" height="900" fetchpriority="low">
+              <span class="shot-zoom-hint">VERGROOT ⤢</span>
+            </button>
+            <figcaption class="shot-caption">
+              <div class="shot-caption-head">
+                <span>STATE 1–2 // FASE 2 / 4 — OPBOUW &amp; GOLF-MATCH</span>
+                <span class="tag blue">MATCH 80%</span>
+              </div>
+              <p>
+                <strong>Wat je ziet:</strong> Speler 2 richt een akkoordpijl op de 8-punts ster. De eerste twee fasen (<strong>Kick</strong> in rood en
+                <strong>Bass</strong> in blauw) zijn ontgrendeld, de voortgangsbalk naar fase 3 loopt zichtbaar vol, nieuwe armen hangen aan het mobiel en de matte Calder-kleuren bloeien op.
+              </p>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= SLIDE 5: VISUELE STATES (FULL SYNC DARK & LIGHT) ================= -->
+    <section class="slide" aria-label="Slide 5: Full Sync in Dark en Light galeriemodus">
+      <div class="slide-inner">
+        <div class="kicker-row">
+          <span class="kicker gold">05 // VISUELE STATES (2/2) — FULL SYNC IN DARK &amp; LIGHT MODUS</span>
+          <span class="kicker-meta">MODERN 1PX GRID × MID-CENTURY CALDER PALET</span>
+        </div>
+
+        <h2>Full Sync: twee sferen voor elk omgevingslicht op de vloer</h2>
+
+        <div class="grid-2">
+          <figure class="shot-figure">
+            <button type="button" class="shot-btn" data-zoom-src="screenshots/state-4-fullsync-dark.webp" data-zoom-caption="State 4 Dark Modus: Volledige synchronisatie met vermiljoen, ultramarijn, okergeel en krijtwitte gewichten, meerkleurige trails en één versmolten gouden oscilloscooplijn.">
+              <img src="screenshots/state-4-fullsync-dark.webp" alt="Screenshot Full Sync in Dark Mode op diep leisteen met vermiljoenrode, ultramarijnblauwe, okergele en krijtwitte Calder-schijven" width="1440" height="900" fetchpriority="low">
+              <span class="shot-zoom-hint">VERGROOT ⤢</span>
+            </button>
+            <figcaption class="shot-caption">
+              <div class="shot-caption-head">
+                <span>STATE 4A // FULL SYNC — DARK LEISTEEN</span>
+                <span class="tag gold">100% LOCK</span>
+              </div>
+              <p>
+                <strong>Donkere festivalvloer:</strong> Alle onderdelen zijn volledig gevuld met mat Calder-pigment (rood, blauw, okergeel, krijtwit) en laten lange kinetische sporen achter. De twee golflijnen onderin zijn één gouden lijn geworden en boven- en onderaan verschijnt een subtiele driekleurige Calder-lijn.
+              </p>
+            </figcaption>
+          </figure>
+
+          <figure class="shot-figure">
+            <button type="button" class="shot-btn" data-zoom-src="screenshots/state-4-fullsync-light.webp" data-zoom-caption="State 4 Light Galerie Modus: Geïnspireerd op een lichte museumzaal, waarbij het vierde Calder-pigment verandert in authentiek mat koolstofzwart met oxide-rode stalen ophangstangen.">
+              <img src="screenshots/state-4-fullsync-light.webp" alt="Screenshot Full Sync in Light Mode op warm museumgalerie-papier met rode, blauwe, gele en matzwarte Calder-schijven en oxide-rode ophangdraden" width="1440" height="900" fetchpriority="low">
+              <span class="shot-zoom-hint">VERGROOT ⤢</span>
+            </button>
+            <figcaption class="shot-caption">
+              <div class="shot-caption-head">
+                <span>STATE 4B // FULL SYNC — LIGHT GALERIE</span>
+                <span class="tag red">MUSEUMZAAL</span>
+              </div>
+              <p>
+                <strong>Lichte ruimte / daglicht:</strong> Exact dezelfde strakke typografische opbouw op warm museum-papier. Net als bij echte Calder-mobielen in een witte galerie verschijnt <strong>Mat Koolstofzwart</strong> als vierde kleur naast de oxide-rode stalen ophangstangen.
+              </p>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= SLIDE 6: GEBRUIKTE CODE & QR OPNAME ================= -->
+    <section class="slide" aria-label="Slide 6: Gebruikte code en QR-opname">
+      <div class="slide-inner">
+        <div class="kicker-row">
+          <span class="kicker blue">06 // TECHNIEK — GEBRUIKTE CODE &amp; GRATIS QR-OPNAME</span>
+          <span class="kicker-meta">SINGLE-FILE HTML // ZERO BACKEND // DETERMINISTISCHE STATE</span>
+        </div>
+
+        <h2>Hoe de software onder de motorkap is opgebouwd</h2>
+
+        <div class="code-split">
+          <div class="grid-2" style="border:none;">
+            <article class="card">
+              <div class="card-top"><span>OPBOUW</span><span class="tag">HTML5 &amp; JS</span></div>
+              <h3>Één centraal statusmodel</h3>
+              <p>
+                De hele installatie draait vanuit één los HTML-bestand in de browser. Eén centrale status houdt continu de beweging van het mobiel, de samenwerking tussen beide spelers en alle vijf de visuele canvassen synchroon op 60 beelden per seconde.
+              </p>
+            </article>
+
+            <article class="card">
+              <div class="card-top"><span>GELUID</span><span class="tag blue">TONE.JS</span></div>
+              <h3>Live opgewekte synthese</h3>
+              <p>
+                Er worden geen kant-en-klare audiobestanden afgespeeld: elke bas, houtclick, klankplaat en akkoordopbouw wordt realtime in de browser opgewekt met Web Audio en Tone.js, direct gestuurd door de beweging van de spelers.
+              </p>
+            </article>
+
+            <article class="card">
+              <div class="card-top"><span>BESTURING</span><span class="tag red">PLUG &amp; PLAY</span></div>
+              <h3>Controllers &amp; Dark/Light thema</h3>
+              <p>
+                Via de standaard Gamepad-ondersteuning van Chrome werken één gedeelde controller, twee losse PlayStation-controllers of het toetsenbord direct zonder drivers. De Dark- en Light-modus schakelt native mee met het scherm.
+              </p>
+            </article>
+
+            <article class="card">
+              <div class="card-top"><span>OPNAME</span><span class="tag gold">WEBRTC &amp; QR</span></div>
+              <h3>Gratis MP4-video naar je telefoon</h3>
+              <p>
+                De browser neemt beeld én geluid intern op als een korte 15-seconden MP4-video. Via een directe peer-to-peer verbinding (WebRTC) en een QR-code sturen we de video rechtstreeks naar de telefoon — zonder betaalde server of cloudopslag.
+              </p>
+            </article>
+          </div>
+
+          <figure class="shot-figure">
+            <button type="button" class="shot-btn" data-zoom-src="screenshots/state-5-qr-souvenir.webp" data-zoom-caption="Session Capture Modal: 15-seconden MP4 video- en audio-opname met directe peer-to-peer WebRTC QR-download voor bezoekers.">
+              <img src="screenshots/state-5-qr-souvenir.webp" alt="Screenshot van het Session Capture venster met vierkante Calder Mobile video-preview, QR-code en MP4-downloadknop" width="1440" height="900" fetchpriority="low">
+              <span class="shot-zoom-hint">VERGROOT ⤢</span>
+            </button>
+            <figcaption class="shot-caption">
+              <div class="shot-caption-head">
+                <span>STATE 5 // SESSION CAPTURE &amp; QR-FLOW</span>
+                <span class="tag gold">0€ SERVERKOSTEN</span>
+              </div>
+              <p>Bezoekers scannen de QR-code na hun sessie en bewaren hun eigen 15-seconden beeld- en geluidsopname direct op hun telefoon.</p>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= SLIDE 7: WAT IK NOG MOET TESTEN OP LOCATIE ================= -->
+    <section class="slide" aria-label="Slide 7: Wat ik nog moet testen op locatie">
+      <div class="slide-inner">
+        <div class="kicker-row">
+          <span class="kicker">07 // VALIDATIE — WAT IK NOG MOET TESTEN OP LOCATIE</span>
+          <span class="kicker-meta">FONTYS TESTOMGEVING &amp; NIGHT OF THE NERDS VLOER</span>
+        </div>
+
+        <h2>Openstaande locatietests vóór definitieve oplevering</h2>
+
+        <ul class="tech-list">
+          <li>
+            <span class="idx">01</span>
+            <div>
+              <strong>QR-download testen op het Fontys-netwerk</strong>
+              <span class="desc">Controleren of een telefoon op 4G/5G of gast-wifi de opgenomen video probleemloos ophaalt vanaf de laptop op het Fontys-netwerk.</span>
+            </div>
+            <span class="tag gold">NETWERK &amp; QR</span>
+          </li>
+          <li>
+            <span class="idx">02</span>
+            <div>
+              <strong>Groot scherm, kijkafstand &amp; keuze Dark vs. Light modus</strong>
+              <span class="desc">Op een groot extern scherm op locatie toetsen hoe de dunne lijnen, de 8-punts ster en de Calder-kleuren overkomen in het echte zaallicht, en bepalen welke modus standaard aanstaat.</span>
+            </div>
+            <span class="tag red">DISPLAY &amp; LICHT</span>
+          </li>
+          <li>
+            <span class="idx">03</span>
+            <div>
+              <strong>Twee fysieke controllers &amp; snelle herkenning voor bezoekers (14+)</strong>
+              <span class="desc">Met twee gekoppelde PlayStation-controllers testen of nieuwe spelers zonder uitleg meteen zien wie links (de motor) en wie rechts (de stem) bestuurt — eventueel met kleurherkenning op de controllers.</span>
+            </div>
+            <span class="tag blue">CONTROLLER UX</span>
+          </li>
+          <li>
+            <span class="idx">04</span>
+            <div>
+              <strong>Geluidsbalans in een drukke ruimte</strong>
+              <span class="desc">Op echte speakers of koptelefoons luisteren of de lage bas en de uitbundige Full Sync-opbouw goed hoorbaar zijn boven rumoer, zonder na langere tijd vermoeiend te worden.</span>
+            </div>
+            <span class="tag gold">GELUID</span>
+          </li>
+          <li>
+            <span class="idx">05</span>
+            <div>
+              <strong>Langdurige stabiliteit &amp; laatste GitHub-ronde met Bardt</strong>
+              <span class="desc">Testen of de installatie soepel blijft draaien als veel duo's achter elkaar spelen en clips opnemen, gevolgd door een nette afronding met kleine commits op GitHub.</span>
+            </div>
+            <span class="tag">STABILITEIT &amp; GIT</span>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="sys-footer">
+    <span>MAX DOESBORGH // FONTYS HBO-ICT S4 // LEVEL 03 — SYNC</span>
+    <div class="nav-group">
+      <button class="btn-tech" id="btnPrev" type="button" aria-label="Vorige slide">← VORIGE</button>
+      <span class="progress-readout" id="slideProgress" aria-live="polite">01 / 07</span>
+      <button class="btn-tech" id="btnNext" type="button" aria-label="Volgende slide">VOLGENDE →</button>
+    </div>
+    <span>TOETSEN: ← → / SPATIE = SLIDE · 1–7 = SPRING · T = DARK/LIGHT</span>
+  </footer>
+
+  <!-- Native modal lightbox met light-dismiss (closedby="any" + fallback) -->
+  <dialog id="shotDialog" closedby="any" aria-labelledby="dlgTitle">
+    <div class="dlg-head">
+      <span id="dlgTitle">SCREENSHOT INSPECTIE // CALDER MOBILE v2</span>
+      <form method="dialog">
+        <button type="submit" class="btn-tech">SLUIT [ESC]</button>
+      </form>
+    </div>
+    <div class="dlg-body">
+      <img id="dlgImg" src="screenshots/state-4-fullsync-dark.webp" alt="Vergrote weergave van screenshot" width="1440" height="900">
+      <video id="dlgVideo" src="screenshots/fullsync-demo.mp4" controls loop playsinline width="1920" height="1200" style="display:none;"></video>
+      <p class="dlg-caption" id="dlgCaption"></p>
+    </div>
+  </dialog>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // 1. Dark / Light Color-Scheme Controller (identiek aan calder_mobile_v2.html)
+      const metaColorScheme = document.querySelector('meta[name="color-scheme"]');
+      const schemeMql = window.matchMedia
+        ? window.matchMedia('(prefers-color-scheme: dark)')
+        : { matches: true };
+
+      function getActiveScheme() {
+        const c = metaColorScheme ? metaColorScheme.content : 'light dark';
+        if (c === 'dark' || c === 'light') return c;
+        return schemeMql.matches ? 'dark' : 'light';
+      }
+
+      function toggleColorScheme() {
+        const current = getActiveScheme();
+        const target = current === 'dark' ? 'light' : 'dark';
+        const systemScheme = schemeMql.matches ? 'dark' : 'light';
+        if (target === systemScheme) {
+          try { localStorage.removeItem('color-scheme'); } catch (_) {}
+          if (metaColorScheme) metaColorScheme.content = 'light dark';
+        } else {
+          try { localStorage.setItem('color-scheme', target); } catch (_) {}
+          if (metaColorScheme) metaColorScheme.content = target;
+        }
+      }
+
+      window.addEventListener('storage', (e) => {
+        if (e.key === 'color-scheme' && metaColorScheme) {
+          metaColorScheme.content = (e.newValue === 'light' || e.newValue === 'dark')
+            ? e.newValue
+            : 'light dark';
+        }
+      });
+
+      document.getElementById('btnTheme').addEventListener('click', toggleColorScheme);
+
+      // 2. Slide Deck Navigation & Hero Video Lifecycle
+      const slides = Array.from(document.querySelectorAll('.slide'));
+      const tabs = Array.from(document.querySelectorAll('.step-tab'));
+      const progress = document.getElementById('slideProgress');
+      const btnPrev = document.getElementById('btnPrev');
+      const btnNext = document.getElementById('btnNext');
+      const heroVideo = document.getElementById('heroSyncVideo');
+      const btnHeroAudio = document.getElementById('btnHeroAudio');
+      const btnHeroExpand = document.getElementById('btnHeroExpand');
+      let current = 0;
+
+      function syncHeroAudioUI() {
+        const unmuted = heroVideo && !heroVideo.muted;
+        btnHeroAudio.textContent = unmuted ? 'GELUID: AAN' : 'GELUID: UIT';
+        btnHeroAudio.classList.toggle('is-on', unmuted);
+        btnHeroAudio.setAttribute('aria-pressed', unmuted ? 'true' : 'false');
+      }
+
+      btnHeroAudio.addEventListener('click', (e) => {
+        e.stopPropagation();
+        heroVideo.muted = !heroVideo.muted;
+        if (!heroVideo.muted && heroVideo.paused) heroVideo.play().catch(() => {});
+        syncHeroAudioUI();
+      });
+
+      function showSlide(index) {
+        current = Math.max(0, Math.min(slides.length - 1, index));
+        slides.forEach((s, i) => {
+          const active = i === current;
+          s.classList.toggle('is-active', active);
+          if (active) s.scrollTop = 0;
+        });
+        tabs.forEach((tab, i) => {
+          const active = i === current;
+          tab.classList.toggle('is-active', active);
+          tab.setAttribute('aria-current', active ? 'step' : 'false');
+        });
+        progress.textContent = `${String(current + 1).padStart(2, '0')} / ${String(slides.length).padStart(2, '0')}`;
+        btnPrev.disabled = current === 0;
+        btnNext.disabled = current === slides.length - 1;
+
+        if (heroVideo) {
+          if (current === 0) {
+            heroVideo.play().catch(() => {});
+          } else {
+            heroVideo.pause();
+            heroVideo.muted = true;
+            syncHeroAudioUI();
+          }
+        }
+      }
+
+      btnPrev.addEventListener('click', () => showSlide(current - 1));
+      btnNext.addEventListener('click', () => showSlide(current + 1));
+      tabs.forEach((tab) => {
+        tab.addEventListener('click', () => showSlide(Number(tab.dataset.slide || 0)));
+      });
+
+      // 3. Screenshot & Video Lightbox (<dialog closedby="any"> + Safari fallback)
+      const shotDialog = document.getElementById('shotDialog');
+      const dlgImg = document.getElementById('dlgImg');
+      const dlgVideo = document.getElementById('dlgVideo');
+      const dlgCaption = document.getElementById('dlgCaption');
+
+      function openHeroVideoModal() {
+        dlgImg.style.display = 'none';
+        dlgVideo.style.display = 'block';
+        dlgVideo.currentTime = heroVideo ? heroVideo.currentTime : 0;
+        dlgVideo.muted = heroVideo ? heroVideo.muted : false;
+        dlgCaption.textContent = 'Werkende Full Sync opname (4 maten op 128 BPM in F mineur): alle vier de lagen, 8-punts akkoordster en Calder-pigmenten actief.';
+        if (heroVideo) heroVideo.pause();
+        if (typeof shotDialog.showModal === 'function') {
+          shotDialog.showModal();
+          dlgVideo.play().catch(() => {});
+        }
+      }
+
+      btnHeroExpand.addEventListener('click', openHeroVideoModal);
+      heroVideo.addEventListener('click', openHeroVideoModal);
+
+      shotDialog.addEventListener('close', () => {
+        dlgVideo.pause();
+        dlgVideo.style.display = 'none';
+        dlgImg.style.display = 'block';
+        if (current === 0 && heroVideo) heroVideo.play().catch(() => {});
+      });
+
+      document.querySelectorAll('[data-zoom-src]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const src = btn.getAttribute('data-zoom-src');
+          const cap = btn.getAttribute('data-zoom-caption') || '';
+          const innerImg = btn.querySelector('img');
+          dlgVideo.pause();
+          dlgVideo.style.display = 'none';
+          dlgImg.style.display = 'block';
+          dlgImg.src = src;
+          dlgImg.alt = innerImg ? innerImg.alt : cap;
+          dlgCaption.textContent = cap;
+          if (typeof shotDialog.showModal === 'function') {
+            shotDialog.showModal();
+          }
+        });
+      });
+
+      if (!('closedBy' in HTMLDialogElement.prototype)) {
+        shotDialog.addEventListener('click', (event) => {
+          if (event.target !== shotDialog) return;
+          const rect = shotDialog.getBoundingClientRect();
+          const isDialogContent = (
+            rect.top <= event.clientY &&
+            event.clientY <= rect.top + rect.height &&
+            rect.left <= event.clientX &&
+            event.clientX <= rect.left + rect.width
+          );
+          if (!isDialogContent) shotDialog.close();
+        });
+      }
+
+      // 4. Keyboard Shortcuts (genegeerd wanneer zoom-dialog open staat)
+      window.addEventListener('keydown', (e) => {
+        if (shotDialog.open) return;
+        if (e.target && ['BUTTON', 'A', 'INPUT'].includes(e.target.tagName) && e.key === ' ') return;
+
+        if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+          e.preventDefault();
+          showSlide(current + 1);
+        } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+          e.preventDefault();
+          showSlide(current - 1);
+        } else if (e.key >= '1' && e.key <= String(slides.length)) {
+          showSlide(Number(e.key) - 1);
+        } else if (e.key.toLowerCase() === 't') {
+          toggleColorScheme();
+        }
+      });
+
+      showSlide(0);
+    })();
+  </script>
+</body>
+</html>
